@@ -2,11 +2,11 @@ import React from 'react';
 import WorldView from '../components/WorldView';
 import AchievementToast from '../components/AchievementToast';
 import type { GameState, PetStage } from '../types';
-import type { Achievement } from '../utils/achievementData';
+import type { AchievementDef } from '../utils/achievementData';
 
 export interface WorldViewPageProps {
   gameState: GameState;
-  newlyUnlockedAchievements: Achievement[];
+  newlyUnlockedAchievements: AchievementDef[];
   onDismissToast: (achievementId: string) => void;
   onBack: () => void;
   buyDecoration: (id: string) => void;

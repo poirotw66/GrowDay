@@ -12,7 +12,7 @@ import { SettingsProvider, SettingsContextValue } from '../contexts/SettingsCont
 import { playStampSound } from '../utils/audio';
 import type { GameState } from '../types';
 import type { Habit } from '../types/habit';
-import type { Achievement } from '../utils/achievementData';
+import type { AchievementDef } from '../utils/achievementData';
 import type { CustomStamp } from '../types';
 import type { CalendarStyle } from '../types';
 
@@ -20,7 +20,7 @@ export interface MainHabitViewProps {
   gameState: GameState;
   activeHabit: Habit;
   syncStatus: 'idle' | 'syncing' | 'synced' | 'error';
-  newlyUnlockedAchievements: Achievement[];
+  newlyUnlockedAchievements: AchievementDef[];
   isFirebaseEnabled: boolean;
   user: { uid: string; photoURL?: string | null; displayName?: string | null; email?: string | null } | null;
   signInWithGoogle: () => void;
