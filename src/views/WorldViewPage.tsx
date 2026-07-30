@@ -33,8 +33,16 @@ export function WorldViewPage({
   const latestAchievement = hasNewAchievement ? newlyUnlockedAchievements[0] : null;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 font-sans text-slate-900 dark:text-white p-4 lg:p-8 relative flex flex-col items-center transition-colors duration-300">
-      <div className="w-full max-w-5xl bg-white dark:bg-slate-800 rounded-[2.5rem] shadow-xl p-4 lg:p-8 min-h-[90vh] transition-colors duration-300">
+    <div className="min-h-screen bg-surface dark:bg-slate-900 font-sans text-ink dark:text-white p-4 lg:p-8 relative flex flex-col items-center transition-colors duration-300">
+      <div
+        className="pointer-events-none fixed inset-0 z-0 opacity-70 dark:opacity-100"
+        aria-hidden
+        style={{
+          backgroundImage:
+            'radial-gradient(60rem 40rem at 12% -10%, rgb(20 184 166 / 0.10), transparent 60%), radial-gradient(50rem 32rem at 95% 8%, rgb(249 115 22 / 0.07), transparent 55%)',
+        }}
+      />
+      <div className="relative z-10 w-full max-w-5xl gd-card rounded-5xl shadow-lg p-4 lg:p-8 min-h-[90vh]">
         <WorldView
           gameState={gameState}
           onBack={onBack}

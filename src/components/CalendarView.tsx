@@ -76,6 +76,8 @@ const CalendarView: React.FC<Props> = memo(function CalendarView({ habit, onStam
     () => getHabitMonthlyCount(habit, year, month),
     [habit, year, month]
   );
+  const daysInDisplayedMonth = useMemo(() => new Date(year, month + 1, 0).getDate(), [year, month]);
+  const monthlyProgressPercent = Math.min(100, Math.round((monthlyCount / daysInDisplayedMonth) * 100));
 
   return (
     <div className="flex flex-col relative w-full">
@@ -113,11 +115,11 @@ const CalendarView: React.FC<Props> = memo(function CalendarView({ habit, onStam
 
         {/* Idol magazine hero header */}
         {style === 'idol_magazine' && (
-          <div className="mb-4 grid grid-cols-1 md:grid-cols-[2.2fr,3fr] gap-3 md:gap-4 items-stretch relative z-10">
+          <div className="mb-4 grid grid-cols-1 md:grid-cols-[2.2fr_3fr] gap-3 md:gap-4 items-stretch relative z-10">
             {/* Left: Idol cover visual using default image */}
-            <div className="relative overflow-hidden rounded-2xl shadow-lg border border-slate-900/40 bg-slate-900 aspect-[3/2]">
+            <div className="relative overflow-hidden rounded-2xl shadow-lg border border-slate-900/40 bg-slate-900 aspect-[3/2] md:aspect-[16/10]">
               <img
-                src="/image/201012-14709-2-M862O.jpg"
+                src={`${import.meta.env.BASE_URL}image/201012-14709-2-M862O.jpg`}
                 alt="Idol cover"
                 className="absolute inset-0 w-full h-full object-cover object-top"
               />
@@ -144,31 +146,54 @@ const CalendarView: React.FC<Props> = memo(function CalendarView({ habit, onStam
               </div>
             </div>
 
-            <div className="rounded-2xl bg-white/90 border border-slate-100 shadow-sm px-4 py-3 flex flex-col justify-between">
-              <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
+            <div className="rounded-2xl bg-white border border-slate-200/80 shadow-sm px-5 py-4 flex flex-col justify-between gap-4">
+              <div className="flex items-center justify-between text-xs text-slate-500">
                 <span className="font-semibold tracking-[0.18em] uppercase">
                   Today Focus
                 </span>
-                <span className="text-[10px]">
+                <span className="gd-numeric text-[10px]">
                   連續 {habit.currentStreak} 天 · 最長 {habit.longestStreak} 天
                 </span>
               </div>
-              <div className="flex items-center justify-between">
+              <div className="flex items-end justify-between">
                 <div>
-                  <div className="text-2xl font-black text-slate-900 leading-none">
+                  <div className="gd-numeric text-3xl font-black text-slate-900 leading-none">
                     {monthlyCount}
+                    <span className="text-base font-semibold text-slate-400"> / {daysInDisplayedMonth}</span>
                   </div>
-                  <div className="text-[11px] text-slate-500 mt-1">
+                  <div className="text-[11px] text-slate-500 mt-1.5">
                     本月打卡次數
                   </div>
                 </div>
-                <div className="flex flex-col items-end gap-1 text-[11px] text-slate-500">
-                  <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold">
+                <div className="flex flex-col items-end gap-1.5 text-[11px]">
+                  <span
+                    className={`px-2.5 py-1 rounded-full font-semibold ${
+                      isTodayStamped
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : 'bg-slate-100 text-slate-600'
+                    }`}
+                  >
                     今日{isTodayStamped ? '已完成' : '待打卡'}
                   </span>
-                  <span className="px-2 py-0.5 rounded-full bg-slate-50 text-slate-500">
-                    印章色：<span className="inline-block w-2 h-2 rounded-full align-middle" style={{ backgroundColor: stampColor }} />
+                  <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 text-slate-500">
+                    印章色
+                    <span className="inline-block w-2.5 h-2.5 rounded-full ring-1 ring-black/10" style={{ backgroundColor: stampColor }} />
                   </span>
+                </div>
+              </div>
+
+              <div>
+                <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                  <div
+                    className="h-full rounded-full transition-[width] duration-700 ease-out"
+                    style={{
+                      width: `${monthlyProgressPercent}%`,
+                      backgroundColor: stampColor,
+                    }}
+                  />
+                </div>
+                <div className="gd-numeric mt-1.5 text-[10px] text-slate-400 text-right">
+                  達成率 {monthlyProgressPercent}%
                 </div>
               </div>
             </div>

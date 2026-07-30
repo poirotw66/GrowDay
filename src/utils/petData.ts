@@ -106,13 +106,23 @@ export const PET_DEFINITIONS: PetDefinition[] = [
   }
 ];
 
+/**
+ * Habitat tint for a pet. A soft two-stop gradient rather than a flat block so
+ * the card reads as lit; the dark variants keep the same hue at low luminance
+ * so text stays legible in either theme.
+ */
 export const getColorBg = (color: PetColor) => {
   switch (color) {
-    case 'red': return 'bg-rose-100';
-    case 'blue': return 'bg-sky-100';
-    case 'green': return 'bg-emerald-100';
-    case 'purple': return 'bg-violet-100';
-    default: return 'bg-slate-100';
+    case 'red':
+      return 'bg-gradient-to-br from-rose-100 via-rose-50 to-orange-100 dark:from-rose-500/20 dark:via-slate-800 dark:to-orange-500/10';
+    case 'blue':
+      return 'bg-gradient-to-br from-sky-100 via-sky-50 to-cyan-100 dark:from-sky-500/20 dark:via-slate-800 dark:to-cyan-500/10';
+    case 'green':
+      return 'bg-gradient-to-br from-emerald-100 via-emerald-50 to-teal-100 dark:from-emerald-500/20 dark:via-slate-800 dark:to-teal-500/10';
+    case 'purple':
+      return 'bg-gradient-to-br from-violet-100 via-violet-50 to-fuchsia-100 dark:from-violet-500/20 dark:via-slate-800 dark:to-fuchsia-500/10';
+    default:
+      return 'bg-gradient-to-br from-slate-100 to-slate-50 dark:from-slate-700 dark:to-slate-800';
   }
 };
 

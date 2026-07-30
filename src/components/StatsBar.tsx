@@ -8,40 +8,61 @@ interface Props {
   monthlyCount: number;
 }
 
+interface StatProps {
+  icon: React.ReactNode;
+  value: number;
+  label: string;
+  /** Tint classes for the icon chip — the only colour each stat carries. */
+  tint: string;
+}
+
+function Stat({ icon, value, label, tint }: StatProps) {
+  return (
+    <div className="flex-1 flex flex-col items-center gap-2 px-2 py-1 rounded-2xl transition-colors duration-200 hover:bg-slate-50 dark:hover:bg-white/5">
+      <div className={`w-9 h-9 rounded-full flex items-center justify-center ${tint}`}>{icon}</div>
+      <span className="gd-numeric text-3xl font-bold text-slate-800 dark:text-slate-50 leading-none">
+        {value}
+      </span>
+      <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 tracking-wider">
+        {label}
+      </span>
+    </div>
+  );
+}
+
 const StatsBar: React.FC<Props> = memo(function StatsBar({ habit, monthlyCount }) {
   return (
-    <div className="px-8 py-6 flex justify-between items-center bg-white dark:bg-slate-800 rounded-[2rem] shadow-sm border border-slate-100 dark:border-slate-700 w-full transition-colors duration-300">
-      
-      {/* Streak */}
-      <div className="flex flex-col items-center flex-1 transition-transform hover:scale-105 cursor-default">
-        <div className="flex items-center gap-1 text-orange-500 dark:text-orange-400 mb-2">
-          <Flame size={24} fill={habit.currentStreak > 0 ? "currentColor" : "none"} />
-        </div>
-        <span className="text-3xl font-bold text-slate-700 dark:text-slate-100 leading-none mb-1">{habit.currentStreak}</span>
-        <span className="text-xs uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wide">連續天數</span>
-      </div>
+    <div className="gd-card px-4 py-6 flex items-stretch w-full">
+      <Stat
+        icon={
+          <Flame
+            size={18}
+            className="text-orange-500 dark:text-orange-400"
+            fill={habit.currentStreak > 0 ? 'currentColor' : 'none'}
+          />
+        }
+        value={habit.currentStreak}
+        label="連續天數"
+        tint="bg-orange-50 dark:bg-orange-500/10"
+      />
 
-      <div className="w-px h-12 bg-slate-100 dark:bg-slate-600"></div>
+      <div className="w-px my-2 bg-slate-200/70 dark:bg-white/5" aria-hidden />
 
-      {/* Monthly Total */}
-      <div className="flex flex-col items-center flex-1 transition-transform hover:scale-105 cursor-default">
-        <div className="flex items-center gap-1 text-sky-500 dark:text-sky-400 mb-2">
-          <Calendar size={24} />
-        </div>
-        <span className="text-3xl font-bold text-slate-700 dark:text-slate-100 leading-none mb-1">{monthlyCount}</span>
-        <span className="text-xs uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wide">本月達成</span>
-      </div>
+      <Stat
+        icon={<Calendar size={18} className="text-primary dark:text-primary-light" />}
+        value={monthlyCount}
+        label="本月達成"
+        tint="bg-primary-50 dark:bg-primary/15"
+      />
 
-      <div className="w-px h-12 bg-slate-100 dark:bg-slate-600"></div>
+      <div className="w-px my-2 bg-slate-200/70 dark:bg-white/5" aria-hidden />
 
-      {/* Best Streak */}
-      <div className="flex flex-col items-center flex-1 transition-transform hover:scale-105 cursor-default">
-        <div className="flex items-center gap-1 text-amber-500 dark:text-amber-400 mb-2">
-          <Trophy size={24} />
-        </div>
-        <span className="text-3xl font-bold text-slate-700 dark:text-slate-100 leading-none mb-1">{habit.longestStreak}</span>
-        <span className="text-xs uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wide">最高紀錄</span>
-      </div>
+      <Stat
+        icon={<Trophy size={18} className="text-amber-500 dark:text-amber-400" />}
+        value={habit.longestStreak}
+        label="最高紀錄"
+        tint="bg-amber-50 dark:bg-amber-500/10"
+      />
     </div>
   );
 });

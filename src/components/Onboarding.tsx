@@ -42,24 +42,41 @@ const Onboarding: React.FC<Props> = ({ onComplete, isAddingNew = false, onCancel
   };
 
   return (
-    <div className={`min-h-screen flex flex-col items-center justify-center p-6 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 transition-colors duration-300 ${isAddingNew ? 'fixed inset-0 z-50' : ''}`}>
-      <div className="max-w-2xl w-full bg-white dark:bg-slate-800 rounded-[2.5rem] shadow-2xl p-8 lg:p-12 text-center border-4 border-slate-100 dark:border-slate-700 transition-all duration-500 overflow-y-auto max-h-[90vh]">
-        
+    <div className={`min-h-screen flex flex-col items-center justify-center p-6 bg-surface dark:bg-slate-900 text-slate-800 dark:text-slate-100 transition-colors duration-300 overflow-hidden ${isAddingNew ? 'fixed inset-0 z-50' : ''}`}>
+      <div
+        className="pointer-events-none absolute inset-0"
+        aria-hidden
+        style={{
+          backgroundImage:
+            'radial-gradient(45rem 30rem at 50% -10%, rgb(20 184 166 / 0.16), transparent 60%), radial-gradient(35rem 24rem at 85% 100%, rgb(249 115 22 / 0.10), transparent 60%)',
+        }}
+      />
+      <div className="relative max-w-2xl w-full gd-card rounded-5xl shadow-xl p-8 lg:p-12 text-center overflow-y-auto max-h-[90vh] animate-rise">
+
         {/* Progress Indicator */}
-        <div className="flex justify-center gap-2 mb-8">
-            <div className={`h-2 rounded-full transition-all duration-300 ${step === 1 ? 'w-8 bg-orange-500' : 'w-2 bg-slate-200 dark:bg-slate-600'}`}></div>
-            <div className={`h-2 rounded-full transition-all duration-300 ${step === 2 ? 'w-8 bg-orange-500' : 'w-2 bg-slate-200 dark:bg-slate-600'}`}></div>
-            <div className={`h-2 rounded-full transition-all duration-300 ${step === 3 ? 'w-8 bg-orange-500' : 'w-2 bg-slate-200 dark:bg-slate-600'}`}></div>
+        <div className="flex justify-center gap-2 mb-8" role="progressbar" aria-valuenow={step} aria-valuemin={1} aria-valuemax={3} aria-label="設定進度">
+            {[1, 2, 3].map((n) => (
+              <span
+                key={n}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  step === n
+                    ? 'w-8 bg-primary'
+                    : step > n
+                      ? 'w-2 bg-primary/40'
+                      : 'w-2 bg-slate-200 dark:bg-white/10'
+                }`}
+              />
+            ))}
         </div>
 
         {/* Step 1: Naming */}
         {step === 1 && (
           <div className="animate-in fade-in slide-in-from-right-4 duration-300">
-            <div className="w-24 h-24 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-8 animate-bounce-short">
-              <Sparkles className="w-12 h-12 text-orange-500" />
+            <div className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-8 bg-gradient-to-br from-primary-100 to-primary-200 dark:from-primary/25 dark:to-primary/10 shadow-sm">
+              <Sparkles className="w-10 h-10 text-primary dark:text-primary-light" />
             </div>
-            
-            <h1 className="text-3xl lg:text-4xl font-bold mb-4 text-slate-800 dark:text-slate-100 tracking-tight">
+
+            <h1 className="font-heading text-3xl lg:text-4xl font-bold mb-4 text-slate-800 dark:text-slate-100 tracking-tight">
                 {isAddingNew ? "開啟一個新世界" : "歡迎來到 GrowDay"}
             </h1>
             <p className="text-slate-500 dark:text-slate-400 mb-10 text-lg max-w-lg mx-auto leading-relaxed">
@@ -75,24 +92,24 @@ const Onboarding: React.FC<Props> = ({ onComplete, isAddingNew = false, onCancel
                   value={habit}
                   onChange={(e) => setHabit(e.target.value)}
                   placeholder="例如：閱讀 10 分鐘、喝水、運動..."
-                  className="w-full text-center text-2xl p-6 rounded-2xl border-2 border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:border-orange-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-800 transition-all placeholder:text-slate-300 dark:placeholder:text-slate-500 shadow-inner"
+                  className="w-full text-center text-2xl p-6 rounded-3xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-slate-800 dark:text-slate-100 focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-800 transition-colors duration-200 placeholder:text-slate-300 dark:placeholder:text-slate-500"
                   maxLength={25}
                   autoFocus
                 />
               </div>
 
-              <div className="flex gap-4">
+              <div className="flex gap-3">
                  {isAddingNew && onCancel && (
-                    <button type="button" onClick={onCancel} className="flex-1 py-5 rounded-2xl font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600">
+                    <button type="button" onClick={onCancel} className="gd-btn-ghost flex-1 py-4">
                         取消
                     </button>
                  )}
                  <button
                     type="submit"
                     disabled={!habit.trim()}
-                    className="flex-[2] bg-slate-900 dark:bg-orange-500 hover:bg-slate-800 dark:hover:bg-orange-600 disabled:opacity-50 text-white font-bold py-5 px-8 rounded-2xl shadow-xl transform transition active:scale-95 text-xl tracking-wide flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2"
+                    className="gd-btn-primary flex-[2] py-4 text-lg tracking-wide"
                  >
-                    下一步 <ArrowRight />
+                    下一步 <ArrowRight size={20} />
                  </button>
               </div>
             </form>
@@ -103,7 +120,7 @@ const Onboarding: React.FC<Props> = ({ onComplete, isAddingNew = false, onCancel
         {step === 2 && (
           <div className="animate-in fade-in slide-in-from-right-4 duration-300">
              <div className="mb-6">
-                <h1 className="text-3xl font-bold mb-3 text-slate-800 dark:text-slate-100 tracking-tight">選擇精靈蛋的顏色</h1>
+                <h1 className="font-heading text-3xl font-bold mb-3 text-slate-800 dark:text-slate-100 tracking-tight">選擇精靈蛋的顏色</h1>
                 <p className="text-slate-500 dark:text-slate-400 text-lg">
                     不同顏色的蛋孕育著不同屬性的精靈。<br/>
                     這隻精靈將會是你這個目標的專屬守護者。
@@ -115,11 +132,14 @@ const Onboarding: React.FC<Props> = ({ onComplete, isAddingNew = false, onCancel
                     <button
                         key={opt.id}
                         onClick={() => setSelectedColor(opt.id)}
+                        aria-pressed={selectedColor === opt.id}
                         className={`
-                            relative p-6 rounded-3xl border-4 transition-all duration-300 flex flex-col items-center gap-3
-                            ${selectedColor === opt.id 
-                                ? 'border-slate-800 dark:border-orange-500 bg-slate-50 dark:bg-slate-700 shadow-xl scale-105' 
-                                : 'border-transparent bg-slate-50 dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-slate-400 grayscale hover:grayscale-0'
+                            relative p-6 rounded-3xl border-2 cursor-pointer flex flex-col items-center gap-3
+                            transition-[border-color,background-color,box-shadow,filter] duration-300
+                            focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-800
+                            ${selectedColor === opt.id
+                                ? 'border-primary bg-primary-50 dark:bg-primary/10 shadow-md'
+                                : 'border-transparent bg-slate-50 dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 grayscale hover:grayscale-0'
                             }
                         `}
                     >
@@ -129,7 +149,7 @@ const Onboarding: React.FC<Props> = ({ onComplete, isAddingNew = false, onCancel
                              <span className="ml-2 text-xl">{opt.emoji}</span>
                         </div>
                         {selectedColor === opt.id && (
-                             <div className="absolute top-3 right-3 text-green-500">
+                             <div className="absolute top-3 right-3 text-primary">
                                  <Sparkles size={20} fill="currentColor" />
                              </div>
                         )}
@@ -137,17 +157,11 @@ const Onboarding: React.FC<Props> = ({ onComplete, isAddingNew = false, onCancel
                 ))}
              </div>
 
-             <div className="flex gap-4 max-w-md mx-auto">
-                <button
-                    onClick={() => setStep(1)}
-                    className="flex-1 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-200 font-bold py-4 px-6 rounded-2xl transition-colors flex items-center justify-center gap-2"
-                >
+             <div className="flex gap-3 max-w-md mx-auto">
+                <button onClick={() => setStep(1)} className="gd-btn-ghost flex-1 py-4">
                     <ArrowLeft size={20} /> 返回
                 </button>
-                <button
-                    onClick={() => setStep(3)}
-                    className="flex-[2] bg-slate-900 dark:bg-orange-500 hover:bg-slate-800 dark:hover:bg-orange-600 text-white font-bold py-4 px-6 rounded-2xl shadow-xl transform transition active:scale-95 tracking-wide focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2"
-                >
+                <button onClick={() => setStep(3)} className="gd-btn-primary flex-[2] py-4 tracking-wide">
                     選好了
                 </button>
              </div>
@@ -158,7 +172,7 @@ const Onboarding: React.FC<Props> = ({ onComplete, isAddingNew = false, onCancel
         {step === 3 && (
           <div className="animate-in fade-in slide-in-from-right-4 duration-300">
              <div className="mb-6">
-                <h1 className="text-3xl font-bold mb-3 text-slate-800 dark:text-slate-100 tracking-tight">選擇你的打卡印章</h1>
+                <h1 className="font-heading text-3xl font-bold mb-3 text-slate-800 dark:text-slate-100 tracking-tight">選擇你的打卡印章</h1>
                 <p className="text-slate-500 dark:text-slate-400 text-lg">
                     最後，選一個喜歡的圖案和顏色。<br/>
                     這將是你每天努力的證明。
@@ -174,11 +188,15 @@ const Onboarding: React.FC<Props> = ({ onComplete, isAddingNew = false, onCancel
                         <button
                             key={option.id}
                             onClick={() => setSelectedIcon(option.id)}
+                            aria-pressed={isSelected}
+                            aria-label={option.id}
                             className={`
-                                aspect-square flex flex-col items-center justify-center rounded-2xl transition-all duration-200
-                                ${isSelected 
-                                    ? 'bg-slate-800 dark:bg-orange-500 text-white shadow-lg scale-110 ring-4 ring-slate-200 dark:ring-orange-400/50' 
-                                    : 'bg-slate-50 dark:bg-slate-700 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-600'
+                                aspect-square flex flex-col items-center justify-center rounded-2xl cursor-pointer
+                                transition-[background-color,color,box-shadow] duration-200
+                                focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-800
+                                ${isSelected
+                                    ? 'bg-white dark:bg-slate-700 shadow-md ring-2 ring-primary'
+                                    : 'bg-slate-50 dark:bg-white/5 text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10'
                                 }
                             `}
                         >
@@ -189,35 +207,36 @@ const Onboarding: React.FC<Props> = ({ onComplete, isAddingNew = false, onCancel
              </div>
              
              {/* Color Picker */}
-             <div className="flex flex-wrap justify-center gap-3 mb-10 max-w-md mx-auto bg-slate-50 dark:bg-slate-700 p-4 rounded-2xl border border-slate-100 dark:border-slate-600">
+             <div className="flex flex-wrap justify-center gap-3 mb-10 max-w-md mx-auto bg-slate-50 dark:bg-white/5 p-4 rounded-3xl border border-slate-100 dark:border-white/10">
                 {STAMP_COLORS.map((color) => {
                     const isSelected = selectedStampColor === color.hex;
                     return (
                         <button
                             key={color.id}
                             onClick={() => setSelectedStampColor(color.hex)}
+                            aria-pressed={isSelected}
+                            aria-label={color.id}
                             className={`
-                                w-8 h-8 rounded-full transition-transform duration-200 flex items-center justify-center
-                                ${isSelected ? 'scale-125 ring-2 ring-offset-2 ring-slate-300 dark:ring-orange-400' : 'hover:scale-110'}
+                                w-8 h-8 rounded-full cursor-pointer flex items-center justify-center ring-1 ring-inset ring-black/10
+                                transition-[box-shadow] duration-200
+                                focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-800
+                                ${isSelected ? 'shadow-[0_0_0_3px_white,0_0_0_5px_var(--color-primary)] dark:shadow-[0_0_0_3px_var(--color-slate-800),0_0_0_5px_var(--color-primary-light)]' : 'hover:shadow-md'}
                             `}
                             style={{ backgroundColor: color.hex }}
                         >
-                            {isSelected && <Check size={14} className="text-white" />}
+                            {isSelected && <Check size={14} className="text-white drop-shadow" />}
                         </button>
                     );
                 })}
              </div>
 
-             <div className="flex gap-4 max-w-md mx-auto">
-                <button
-                    onClick={() => setStep(2)}
-                    className="flex-1 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-200 font-bold py-4 px-6 rounded-2xl transition-colors flex items-center justify-center gap-2"
-                >
+             <div className="flex gap-3 max-w-md mx-auto">
+                <button onClick={() => setStep(2)} className="gd-btn-ghost flex-1 py-4">
                     <ArrowLeft size={20} /> 返回
                 </button>
                 <button
                     onClick={handleFinalSubmit}
-                    className="flex-[2] text-white font-bold py-4 px-6 rounded-2xl shadow-xl transform transition active:scale-95 tracking-wide focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-white/50"
+                    className="gd-btn flex-[2] py-4 text-white shadow-md hover:shadow-lg tracking-wide focus-visible:ring-primary"
                     style={{ backgroundColor: selectedStampColor }}
                 >
                     開始旅程
