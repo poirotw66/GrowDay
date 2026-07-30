@@ -1,5 +1,7 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Calendar as CalendarIcon, LayoutGrid } from 'lucide-react';
+import Celebration from '../components/Celebration';
+import EvolutionOverlay from '../components/EvolutionOverlay';
 import PetDisplay from '../components/PetDisplay';
 import CalendarView from '../components/CalendarView';
 import OverallCalendarView from '../components/OverallCalendarView';
@@ -10,6 +12,10 @@ import AppNavbar from '../components/AppNavbar';
 import { useModal, ModalProvider } from '../contexts/ModalContext';
 import { SettingsProvider, SettingsContextValue } from '../contexts/SettingsContext';
 import { playStampSound } from '../utils/audio';
+import { haptic, HAPTIC_MILESTONE, HAPTIC_STAMP } from '../utils/motion';
+import { STAGE_THRESHOLDS } from '../utils/gameLogic';
+import { getPetEmoji } from '../utils/petData';
+import { PetStage } from '../types';
 import type { GameState } from '../types';
 import type { Habit } from '../types/habit';
 import type { AchievementDef } from '../utils/achievementData';
@@ -52,6 +58,30 @@ interface SettingsProviderWithModalProps {
   value: Omit<SettingsContextValue, 'onShowHallOfFame'>;
   setShowSettings: (open: boolean) => void;
   children: React.ReactNode;
+}
+
+interface EvolutionState {
+  fromStage: PetStage;
+  toStage: PetStage;
+  label: string;
+}
+
+/**
+ * A check-in is always +10 EXP, which is exactly one level, so the stage a
+ * stamp will unlock is known before the state updates. Returns null for the
+ * levels that don't cross a stage boundary.
+ */
+function getEvolutionForLevel(nextLevel: number): EvolutionState | null {
+  if (nextLevel === STAGE_THRESHOLDS.BABY) {
+    return { fromStage: PetStage.EGG, toStage: PetStage.BABY, label: '幼年期' };
+  }
+  if (nextLevel === STAGE_THRESHOLDS.CHILD) {
+    return { fromStage: PetStage.BABY, toStage: PetStage.CHILD, label: '成長期' };
+  }
+  if (nextLevel === STAGE_THRESHOLDS.ADULT) {
+    return { fromStage: PetStage.CHILD, toStage: PetStage.ADULT, label: '完全體' };
+  }
+  return null;
 }
 
 function SettingsProviderWithModal({ value, setShowSettings, children }: SettingsProviderWithModalProps) {
@@ -102,6 +132,7 @@ export function MainHabitView({
   debugStampRange,
 }: MainHabitViewProps) {
   const [justStamped, setJustStamped] = useState(false);
+  const [evolution, setEvolution] = useState<EvolutionState | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [userImageError, setUserImageError] = useState<Record<string, boolean>>({});
@@ -114,11 +145,22 @@ export function MainHabitView({
 
   const handleStamp = useCallback(() => {
     const selectedSound = gameState.selectedSound || 'pop';
+    const evolving = getEvolutionForLevel(activeHabit.currentLevel + 1);
+
     playStampSound(selectedSound);
+    haptic(evolving ? HAPTIC_MILESTONE : HAPTIC_STAMP);
     stampToday();
+
     setJustStamped(true);
     setTimeout(() => setJustStamped(false), 2000);
-  }, [gameState.selectedSound, stampToday]);
+
+    if (evolving) {
+      // Let the stamp land first, then take over the screen.
+      setTimeout(() => setEvolution(evolving), 700);
+    }
+  }, [gameState.selectedSound, stampToday, activeHabit.currentLevel]);
+
+  const handleCloseEvolution = useCallback(() => setEvolution(null), []);
 
   const handleExportData = useCallback(() => {
     onExportData(gameState);
@@ -246,6 +288,19 @@ export function MainHabitView({
 
       {latestAchievement && (
         <AchievementToast achievement={latestAchievement} onDismiss={() => onDismissToast(latestAchievement.id)} />
+      )}
+
+      {justStamped && <Celebration accent={activeHabit.stampColor} />}
+
+      {evolution && (
+        <EvolutionOverlay
+          fromEmoji={getPetEmoji(activeHabit.petId, evolution.fromStage)}
+          toEmoji={getPetEmoji(activeHabit.petId, evolution.toStage)}
+          stageLabel={evolution.label}
+          petName={activeHabit.petNickname || activeHabit.name}
+          accent={activeHabit.stampColor}
+          onClose={handleCloseEvolution}
+        />
       )}
 
       <input
