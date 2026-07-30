@@ -208,7 +208,15 @@ const PetDisplay: React.FC<Props> = memo(function PetDisplay({ habit, justStampe
                  進入榮譽殿堂 (傳承)
              </button>
          ) : (
-             <div>
+             <div className="relative">
+                {/* Reward readout for the stamp that just landed */}
+                {shouldBounce && (
+                    <div className="gd-float-up absolute right-6 -top-2 z-20 pointer-events-none">
+                        <span className="gd-numeric px-2.5 py-1 rounded-full bg-amber-400 text-white text-sm font-black shadow-lg">
+                            +10 EXP
+                        </span>
+                    </div>
+                )}
                 <div className="flex items-end justify-between px-6 pb-2 text-xs font-semibold text-slate-600/80 dark:text-slate-300/80">
                     <span>
                         {daysToNextStage > 0 ? <>距離 {nextStageName} 還有 <span className="gd-numeric text-slate-700 dark:text-slate-100">{daysToNextStage}</span> 天</> : '已達最高階段'}
@@ -217,7 +225,7 @@ const PetDisplay: React.FC<Props> = memo(function PetDisplay({ habit, justStampe
                 </div>
                 <div className="w-full h-2.5 bg-white/40 dark:bg-black/30">
                     <div
-                        className="h-full bg-gradient-to-r from-amber-400 to-orange-400 transition-[width] duration-1000 ease-out shadow-[0_0_12px_rgba(251,191,36,0.55)]"
+                        className={`relative h-full overflow-hidden bg-gradient-to-r from-amber-400 to-orange-400 transition-[width] duration-1000 ease-out shadow-[0_0_12px_rgba(251,191,36,0.55)] ${shouldBounce ? 'gd-shine' : ''}`}
                         style={{ width: `${progressPercent}%` }}
                     />
                 </div>

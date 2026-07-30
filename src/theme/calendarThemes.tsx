@@ -52,21 +52,26 @@ export function getSeasonalColor(month: number): string {
   return SEASONAL[month % 12].color;
 }
 
+/**
+ * Every calendar style ships a night interpretation rather than staying paper
+ * white in dark mode: the paper itself darkens and the ink inverts, so the
+ * style keeps its character instead of glaring.
+ */
 export function getContainerClass(style: CalendarStyle): string {
   switch (style) {
     case 'minimal':
-      return 'bg-white rounded-3xl shadow-sm border border-slate-100';
+      return 'bg-white rounded-3xl shadow-sm border border-slate-100 dark:bg-slate-900/50 dark:border-white/5';
     case 'idol_magazine':
-      return 'bg-[#fdfcf9] rounded-[2rem] shadow-xl border border-slate-100/80';
+      return 'bg-[#fdfcf9] rounded-[2rem] shadow-xl border border-slate-100/80 dark:bg-slate-900/60 dark:border-white/5';
     case 'cny':
-      return 'bg-red-50 rounded-3xl border-4 border-red-800 shadow-xl';
+      return 'bg-red-50 rounded-3xl border-4 border-red-800 shadow-xl dark:bg-red-950/50 dark:border-red-700';
     case 'japanese':
-      return 'bg-[#f4f1ea] rounded-xl shadow-md border border-[#d4d1ca]';
+      return 'bg-[#f4f1ea] rounded-xl shadow-md border border-[#d4d1ca] dark:bg-[#242220] dark:border-[#3b3833]';
     case 'american':
-      return 'bg-white border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] rounded-none';
+      return 'bg-white border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] rounded-none dark:bg-slate-900 dark:border-white dark:shadow-[8px_8px_0px_0px_rgba(255,255,255,0.85)]';
     case 'handdrawn':
     default:
-      return 'bg-[#fdfbf7] border-2 border-slate-800/5 shadow-md';
+      return 'bg-[#fdfbf7] border-2 border-slate-800/5 shadow-md dark:bg-[#1c211f] dark:border-white/5';
   }
 }
 
@@ -103,17 +108,17 @@ export function getTheme(style: CalendarStyle, month: number): CalendarThemeConf
   switch (style) {
     case 'minimal':
       return {
-        container: 'bg-white rounded-3xl shadow-sm border border-slate-100',
-        headerText: 'text-slate-800 font-bold',
+        container: 'bg-white rounded-3xl shadow-sm border border-slate-100 dark:bg-slate-900/50 dark:border-white/5',
+        headerText: 'text-slate-800 font-bold dark:text-slate-50',
         headerSub: 'font-normal opacity-40',
         grid: 'gap-2',
-        dayCell: 'rounded-xl bg-slate-50 hover:bg-slate-100 transition-colors',
+        dayCell: 'rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-white/5 dark:hover:bg-white/10 transition-colors',
         todayCell: '',
         emptyCell: 'hidden',
         button: 'text-white rounded-xl shadow-lg hover:brightness-110',
         buttonStyle: { backgroundColor: currentMonthProps.color },
         decor: (
-          <div className="absolute top-0 right-0 w-32 h-32 opacity-5 pointer-events-none">
+          <div className="absolute top-0 right-0 w-32 h-32 opacity-5 dark:opacity-10 pointer-events-none">
             <DoodleIcon size={120} color={currentMonthProps.color} />
           </div>
         ),
@@ -121,8 +126,8 @@ export function getTheme(style: CalendarStyle, month: number): CalendarThemeConf
 
     case 'cny': {
       let cnyDecor: React.ReactNode;
-      let cnyBorderColor = 'border-red-800';
-      let cnyBg = 'bg-red-50';
+      let cnyBorderColor = 'border-red-800 dark:border-red-700';
+      let cnyBg = 'bg-red-50 dark:bg-red-950/50';
       if (month >= 0 && month <= 2) {
         cnyDecor = (
           <div className="absolute top-2 right-2 opacity-20 text-red-600 rotate-12">
@@ -135,34 +140,34 @@ export function getTheme(style: CalendarStyle, month: number): CalendarThemeConf
             <Sun size={64} />
           </div>
         );
-        cnyBg = 'bg-orange-50';
-        cnyBorderColor = 'border-orange-800';
+        cnyBg = 'bg-orange-50 dark:bg-orange-950/50';
+        cnyBorderColor = 'border-orange-800 dark:border-orange-700';
       } else if (month >= 6 && month <= 8) {
         cnyDecor = (
           <div className="absolute top-2 left-2 opacity-20 text-amber-600">
             <Moon size={64} />
           </div>
         );
-        cnyBg = 'bg-amber-50';
-        cnyBorderColor = 'border-amber-800';
+        cnyBg = 'bg-amber-50 dark:bg-amber-950/50';
+        cnyBorderColor = 'border-amber-800 dark:border-amber-700';
       } else {
         cnyDecor = (
           <div className="absolute bottom-2 left-2 opacity-20 text-slate-400 rotate-45">
             <Snowflake size={64} />
           </div>
         );
-        cnyBg = 'bg-slate-50';
-        cnyBorderColor = 'border-slate-800';
+        cnyBg = 'bg-slate-50 dark:bg-slate-900/60';
+        cnyBorderColor = 'border-slate-800 dark:border-slate-500';
       }
       return {
         container: `${cnyBg} rounded-3xl border-4 ${cnyBorderColor} shadow-xl relative overflow-hidden`,
-        headerText: `font-black tracking-widest ${month >= 9 ? 'text-slate-800' : 'text-red-900'}`,
+        headerText: `font-black tracking-widest ${month >= 9 ? 'text-slate-800 dark:text-slate-50' : 'text-red-900 dark:text-red-200'}`,
         headerSub: 'opacity-60',
         grid: 'gap-3',
-        dayCell: 'rounded-full border border-red-200 bg-white/80',
-        todayCell: 'bg-red-100 border-red-500',
-        emptyCell: 'border-2 border-dashed border-red-200/50 rounded-full',
-        button: `rounded-full border-2 shadow-lg font-bold tracking-widest ${month >= 9 ? 'bg-slate-800 text-white border-slate-600' : 'bg-red-700 text-amber-100 border-amber-300'}`,
+        dayCell: 'rounded-full border border-red-200 bg-white/80 dark:border-red-900/70 dark:bg-white/5',
+        todayCell: 'bg-red-100 border-red-500 dark:bg-red-900/50 dark:border-red-400',
+        emptyCell: 'border-2 border-dashed border-red-200/50 rounded-full dark:border-red-900/50',
+        button: `rounded-full border-2 shadow-lg font-bold tracking-widest ${month >= 9 ? 'bg-slate-800 text-white border-slate-600 dark:bg-slate-100 dark:text-slate-900 dark:border-white' : 'bg-red-700 text-amber-100 border-amber-300 dark:bg-red-600 dark:border-amber-400'}`,
         buttonStyle: {},
         decor: (
           <>
@@ -192,27 +197,27 @@ export function getTheme(style: CalendarStyle, month: number): CalendarThemeConf
       }
       return {
         container:
-          'bg-[#f4f1ea] rounded-xl shadow-md border border-[#d4d1ca] relative overflow-hidden',
-        headerText: 'text-[#4a4a4a] font-serif',
-        headerSub: 'text-[#8a8a8a] text-xs',
+          'bg-[#f4f1ea] rounded-xl shadow-md border border-[#d4d1ca] relative overflow-hidden dark:bg-[#242220] dark:border-[#3b3833]',
+        headerText: 'text-[#4a4a4a] font-serif dark:text-[#e8e4da]',
+        headerSub: 'text-[#8a8a8a] text-xs dark:text-[#9c968a]',
         grid: 'gap-4',
-        dayCell: 'rounded-sm border-b border-[#e0ded9]',
-        todayCell: 'bg-[#e8e6df]',
-        emptyCell: 'border-b border-[#e0ded9] border-dashed',
+        dayCell: 'rounded-sm border-b border-[#e0ded9] dark:border-[#3b3833]',
+        todayCell: 'bg-[#e8e6df] dark:bg-white/5',
+        emptyCell: 'border-b border-[#e0ded9] border-dashed dark:border-[#3b3833]',
         button:
-          'bg-[#5c5a55] text-[#f4f1ea] rounded-md shadow-sm tracking-widest hover:bg-[#4a4843]',
+          'bg-[#5c5a55] text-[#f4f1ea] rounded-md shadow-sm tracking-widest hover:bg-[#4a4843] dark:bg-[#e8e4da] dark:text-[#242220] dark:hover:bg-white',
         buttonStyle: {},
         decor: (
           <>
-            <div className={`absolute top-4 left-4 opacity-40 ${jpAccent}`}>{jpIcon}</div>
-            <div className={`absolute bottom-4 right-4 opacity-30 rotate-45 ${jpAccent}`}>
+            <div className={`absolute top-4 left-4 opacity-40 dark:opacity-50 ${jpAccent}`}>{jpIcon}</div>
+            <div className={`absolute bottom-4 right-4 opacity-30 dark:opacity-40 rotate-45 ${jpAccent}`}>
               {jpIcon}
             </div>
             <div
-              className="absolute inset-0 opacity-30 pointer-events-none"
+              className="absolute inset-0 opacity-30 dark:opacity-[0.06] pointer-events-none"
               style={{ backgroundImage: jpBgPattern }}
             />
-            <div className="absolute top-1/2 right-2 -translate-y-1/2 text-[10px] text-[#d4d1ca] writing-vertical font-serif opacity-60 hidden md:block">
+            <div className="absolute top-1/2 right-2 -translate-y-1/2 text-[10px] text-[#d4d1ca] dark:text-[#4d4941] writing-vertical font-serif opacity-60 hidden md:block">
               {new Date().getFullYear()}年{month + 1}月
             </div>
           </>
@@ -221,29 +226,29 @@ export function getTheme(style: CalendarStyle, month: number): CalendarThemeConf
     }
 
     case 'american': {
-      let amBorder = 'border-black';
+      let amBorder = 'border-black dark:border-white';
       let amHeaderBg = 'bg-yellow-300';
-      const amBg = 'bg-white';
+      const amBg = 'bg-white dark:bg-slate-900';
       if (month === 1) {
         amHeaderBg = 'bg-pink-300';
-        amBorder = 'border-pink-900';
+        amBorder = 'border-pink-900 dark:border-pink-300';
       } else if (month === 9) {
         amHeaderBg = 'bg-orange-400';
-        amBorder = 'border-purple-900';
+        amBorder = 'border-purple-900 dark:border-purple-300';
       } else if (month === 11) {
         amHeaderBg = 'bg-green-400';
-        amBorder = 'border-red-900';
+        amBorder = 'border-red-900 dark:border-red-300';
       }
       return {
-        container: `${amBg} border-4 ${amBorder} shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] rounded-none relative`,
-        headerText: 'text-black font-black uppercase italic text-3xl',
+        container: `${amBg} border-4 ${amBorder} shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] dark:shadow-[8px_8px_0px_0px_rgba(255,255,255,0.85)] rounded-none relative`,
+        headerText: 'text-black font-black uppercase italic text-3xl dark:text-white',
         headerSub: `text-black ${amHeaderBg} px-2 font-bold -rotate-2 inline-block border-2 border-black`,
         grid: 'gap-2',
-        dayCell: `border-2 ${amBorder} rounded-none hover:bg-yellow-100 transition-colors`,
-        todayCell: 'bg-blue-200',
-        emptyCell: 'border-2 border-dashed border-gray-300',
+        dayCell: `border-2 ${amBorder} rounded-none hover:bg-yellow-100 dark:hover:bg-yellow-300/20 transition-colors`,
+        todayCell: 'bg-blue-200 dark:bg-blue-500/40',
+        emptyCell: 'border-2 border-dashed border-gray-300 dark:border-white/20',
         button:
-          'bg-black text-white border-2 border-black hover:bg-white hover:text-black hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all font-black uppercase text-xl',
+          'bg-black text-white border-2 border-black hover:bg-white hover:text-black hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all font-black uppercase text-xl dark:bg-white dark:text-black dark:border-white dark:hover:bg-slate-900 dark:hover:text-white dark:hover:shadow-[4px_4px_0px_0px_rgba(255,255,255,0.85)]',
         buttonStyle: {},
         decor: (
           <>
@@ -254,9 +259,16 @@ export function getTheme(style: CalendarStyle, month: number): CalendarThemeConf
               <Star size={48} fill="currentColor" />
             </div>
             <div
-              className="absolute inset-0 opacity-[0.03]"
+              className="absolute inset-0 opacity-[0.03] dark:hidden"
               style={{
                 backgroundImage: 'radial-gradient(circle, #000 2px, transparent 2.5px)',
+                backgroundSize: '16px 16px',
+              }}
+            />
+            <div
+              className="absolute inset-0 hidden dark:block opacity-[0.06]"
+              style={{
+                backgroundImage: 'radial-gradient(circle, #fff 2px, transparent 2.5px)',
                 backgroundSize: '16px 16px',
               }}
             />
@@ -269,21 +281,21 @@ export function getTheme(style: CalendarStyle, month: number): CalendarThemeConf
       const accent = currentMonthProps.color;
       return {
         container:
-          'bg-[#fdfcf9] rounded-[2rem] shadow-xl border border-slate-100/80 relative overflow-hidden',
-        headerText: 'text-slate-900 font-black tracking-tight',
-        headerSub: 'text-slate-400 text-xs font-semibold uppercase',
+          'bg-[#fdfcf9] rounded-[2rem] shadow-xl border border-slate-100/80 relative overflow-hidden dark:bg-slate-900/60 dark:border-white/5',
+        headerText: 'text-slate-900 font-black tracking-tight dark:text-slate-50',
+        headerSub: 'text-slate-400 text-xs font-semibold uppercase dark:text-slate-500',
         grid: 'gap-3 md:gap-3',
         dayCell:
-          'rounded-2xl bg-white/80 border border-slate-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all',
+          'rounded-2xl bg-white/80 border border-slate-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all dark:bg-white/5 dark:border-white/5',
         todayCell: '',
-        emptyCell: 'border border-dashed border-slate-100 rounded-2xl',
+        emptyCell: 'border border-dashed border-slate-100 rounded-2xl dark:border-white/10',
         button:
-          'rounded-xl bg-slate-900 text-white font-semibold tracking-wide shadow-lg hover:shadow-xl',
+          'rounded-xl bg-slate-900 text-white font-semibold tracking-wide shadow-lg hover:shadow-xl dark:bg-primary dark:hover:bg-primary-dark',
         buttonStyle: {},
         decor: (
           <>
             <div
-              className="absolute inset-0 pointer-events-none opacity-[0.12]"
+              className="absolute inset-0 pointer-events-none opacity-[0.12] dark:opacity-[0.22]"
               style={{
                 backgroundImage:
                   'linear-gradient(120deg, rgba(148,163,184,0.18) 1px, transparent 1px), linear-gradient(210deg, rgba(148,163,184,0.12) 1px, transparent 1px)',
@@ -304,13 +316,13 @@ export function getTheme(style: CalendarStyle, month: number): CalendarThemeConf
     case 'handdrawn':
     default:
       return {
-        container: 'bg-[#fdfbf7] border-2 border-slate-800/5 shadow-md relative',
-        headerText: 'text-slate-700 font-black tracking-tighter',
+        container: 'bg-[#fdfbf7] border-2 border-slate-800/5 shadow-md relative dark:bg-[#1c211f] dark:border-white/5',
+        headerText: 'text-slate-700 font-black tracking-tighter dark:text-slate-50',
         headerSub: 'text-slate-400 font-medium',
         grid: 'gap-2',
         dayCell: '',
         todayCell: '',
-        emptyCell: 'border-2 border-dashed border-slate-200/60 rounded-full',
+        emptyCell: 'border-2 border-dashed border-slate-200/60 rounded-full dark:border-white/10',
         button: '',
         buttonStyle: {},
         decor: (
@@ -333,9 +345,16 @@ export function getTheme(style: CalendarStyle, month: number): CalendarThemeConf
               <DoodleIcon size={28} />
             </div>
             <div
-              className="absolute inset-0 pointer-events-none"
+              className="absolute inset-0 pointer-events-none dark:hidden"
               style={{
                 backgroundImage: 'radial-gradient(#e5e7eb 1px, transparent 1px)',
+                backgroundSize: '20px 20px',
+              }}
+            />
+            <div
+              className="absolute inset-0 pointer-events-none hidden dark:block"
+              style={{
+                backgroundImage: 'radial-gradient(rgba(255,255,255,0.10) 1px, transparent 1px)',
                 backgroundSize: '20px 20px',
               }}
             />

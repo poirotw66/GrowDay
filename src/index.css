@@ -91,6 +91,66 @@
   50% { opacity: 0.85; }
 }
 
+/* --- Reward feedback -------------------------------------------------- */
+
+/** Confetti particle: bursts outward along its own vector, then falls. */
+@keyframes gd-confetti {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(var(--p-s, 1));
+  }
+  8% { opacity: 1; }
+  55% {
+    transform: translate3d(calc(var(--p-x) * 0.9), calc(var(--p-y) * 0.8), 0)
+               rotate(calc(var(--p-r) * 0.65)) scale(var(--p-s, 1));
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--p-x), calc(var(--p-y) + 90px), 0)
+               rotate(var(--p-r)) scale(var(--p-s, 1));
+  }
+}
+
+/** Expanding ring shockwave from the point of action. */
+@keyframes gd-shockwave {
+  0% { opacity: 0.55; transform: scale(0.2); }
+  100% { opacity: 0; transform: scale(2.6); }
+}
+
+/** Value that just changed: a quick, confident pop. */
+@keyframes gd-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.28); }
+  100% { transform: scale(1); }
+}
+
+/** Reward text drifting up and away. */
+@keyframes gd-float-up {
+  0% { opacity: 0; transform: translateY(6px) scale(0.9); }
+  20% { opacity: 1; transform: translateY(-2px) scale(1.05); }
+  100% { opacity: 0; transform: translateY(-38px) scale(1); }
+}
+
+/**
+ * Idle breathing halo that draws the eye to the day's one real action. Applied
+ * to a pseudo-element so it never overwrites the button's own shadow — the
+ * calendar styles use box-shadow for their identity (the comic offset, etc.).
+ */
+@keyframes gd-cta-ring {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(20 184 166 / 0.35); }
+  50% { box-shadow: 0 0 0 10px rgb(20 184 166 / 0); }
+}
+
+@keyframes gd-flame {
+  0%, 100% { transform: scale(1) translateY(0); }
+  50% { transform: scale(1.12) translateY(-1px); }
+}
+
+@keyframes gd-shine {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  100% { transform: translateX(320%) skewX(-18deg); }
+}
+
 @keyframes gd-enter {
   from {
     opacity: var(--gd-enter-opacity, 1);
@@ -110,10 +170,20 @@
     transition: background-color 0.3s ease, color 0.3s ease;
     scroll-behavior: smooth;
     color-scheme: light;
+
+    /* Page-level surface behind rings/halos, so inline box-shadow rings that
+       need to "cut out" of the card work in both themes. */
+    --gd-ring-bg: #ffffff;
+
+    /* Monochrome ink for styles that print in a single colour (the American
+       comic calendar), flipped in dark so the stamps stay visible. */
+    --gd-ink: #000000;
   }
 
   html.dark {
     color-scheme: dark;
+    --gd-ring-bg: var(--color-slate-900);
+    --gd-ink: #ffffff;
   }
 
   h1, h2, h3 {
@@ -276,6 +346,54 @@
   .gd-numeric {
     font-variant-numeric: tabular-nums;
     font-feature-settings: 'tnum';
+  }
+
+  /* ---- Reward feedback ------------------------------------------------ */
+
+  /** The one un-done action of the day breathes so it reads as inviting. */
+  .gd-cta-glow {
+    position: relative;
+  }
+
+  .gd-cta-glow::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    animation: gd-cta-ring 2.6s var(--ease-out-soft) infinite;
+  }
+
+  .gd-confetti-piece {
+    position: absolute;
+    animation: gd-confetti var(--p-d, 1.4s) cubic-bezier(0.18, 0.7, 0.3, 1) forwards;
+    animation-delay: var(--p-delay, 0ms);
+    will-change: transform, opacity;
+  }
+
+  .gd-shockwave {
+    animation: gd-shockwave 0.9s var(--ease-out-soft) forwards;
+  }
+
+  .gd-pop {
+    animation: gd-pop 0.45s var(--ease-spring);
+  }
+
+  .gd-float-up {
+    animation: gd-float-up 1.5s var(--ease-out-soft) forwards;
+  }
+
+  .gd-flame-live {
+    animation: gd-flame 1.6s ease-in-out infinite;
+  }
+
+  /** Sweeping highlight across a filled progress bar. */
+  .gd-shine::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.6), transparent);
+    animation: gd-shine 2.6s ease-in-out infinite;
   }
 
   /** Soft edge fade for horizontally scrolling rows. */

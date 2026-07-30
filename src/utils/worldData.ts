@@ -27,7 +27,7 @@ export const INITIAL_AREAS: Record<string, AreaConfig> = {
     name: '溫馨小屋',
     description: '你的初始小窩，雖然不大但很溫暖。',
     unlockCost: 0,
-    backgroundClass: 'bg-orange-50',
+    backgroundClass: 'bg-orange-50 dark:bg-orange-500/10',
     placedItems: [],
     placedPets: []
   },
@@ -36,7 +36,7 @@ export const INITIAL_AREAS: Record<string, AreaConfig> = {
     name: '迷霧森林',
     description: '充滿芬多精的戶外空間，適合喜歡自然的精靈。',
     unlockCost: 500,
-    backgroundClass: 'bg-emerald-100',
+    backgroundClass: 'bg-emerald-100 dark:bg-emerald-500/10',
     placedItems: [],
     placedPets: []
   },
@@ -45,7 +45,7 @@ export const INITIAL_AREAS: Record<string, AreaConfig> = {
     name: '陽光沙灘',
     description: '聽著海浪聲，享受悠閒的午後時光。',
     unlockCost: 1000,
-    backgroundClass: 'bg-sky-100',
+    backgroundClass: 'bg-sky-100 dark:bg-sky-500/10',
     placedItems: [],
     placedPets: []
   },
@@ -54,7 +54,7 @@ export const INITIAL_AREAS: Record<string, AreaConfig> = {
     name: '星際基地',
     description: '在無重力空間中漂浮，探索宇宙奧秘。',
     unlockCost: 2000,
-    backgroundClass: 'bg-indigo-900 text-white',
+    backgroundClass: 'bg-indigo-900 text-white dark:bg-indigo-500/15',
     placedItems: [],
     placedPets: []
   }

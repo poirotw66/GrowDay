@@ -113,10 +113,10 @@ const WorldView: React.FC<Props> = ({
                               
                               {/* Just Unlocked Celebration */}
                               {isJustUnlocked && (
-                                  <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/50 backdrop-blur-sm animate-in fade-in zoom-in">
-                                      <div className="bg-white p-4 rounded-2xl shadow-xl flex flex-col items-center">
+                                  <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/60 dark:bg-slate-900/70 backdrop-blur-sm animate-in fade-in zoom-in">
+                                      <div className="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-xl flex flex-col items-center">
                                           <div className="text-4xl mb-2">🎉</div>
-                                          <div className="font-bold text-slate-800">解鎖成功！</div>
+                                          <div className="font-bold text-slate-800 dark:text-slate-100">解鎖成功！</div>
                                       </div>
                                   </div>
                               )}
@@ -132,7 +132,7 @@ const WorldView: React.FC<Props> = ({
                               <div className="relative z-10 flex justify-between items-end mt-4">
                                   <div className="flex -space-x-3">
                                       {area.placedPets.slice(0, 3).map((p, i) => (
-                                          <div key={i} className="w-10 h-10 rounded-full bg-white border-2 border-slate-100 flex items-center justify-center text-xl shadow-sm">
+                                          <div key={i} className="w-10 h-10 rounded-full bg-white dark:bg-slate-700 border-2 border-slate-100 dark:border-slate-600 flex items-center justify-center text-xl shadow-sm">
                                               {getPetEmoji(p.petId, p.stage)}
                                           </div>
                                       ))}
@@ -244,9 +244,9 @@ const WorldView: React.FC<Props> = ({
 
           {/* Inventory / Shop Modal */}
           {showInventory && (
-              <div className="absolute inset-0 bg-white/95 backdrop-blur-md z-50 flex flex-col p-4 md:p-6 rounded-[2.5rem] animate-in slide-in-from-bottom-10">
+              <div className="absolute inset-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md z-50 flex flex-col p-4 md:p-6 rounded-[2.5rem] animate-in slide-in-from-bottom-10">
                   <div className="flex justify-between items-center mb-4">
-                      <h3 className="text-xl font-bold text-slate-800 flex items-center gap-2">
+                      <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
                           {showShop ? <Store size={20} className="text-amber-500" /> : <Package size={20} className="text-indigo-500" />}
                           {showShop ? '家具商店' : '家具倉庫'}
                       </h3>
@@ -257,13 +257,13 @@ const WorldView: React.FC<Props> = ({
                   <div className="flex p-1 bg-slate-100 rounded-xl mb-4">
                       <button 
                         onClick={() => setShowShop(false)} 
-                        className={`flex-1 py-2 rounded-lg font-bold text-sm transition-all ${!showShop ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-400'}`}
+                        className={`flex-1 py-2 rounded-lg font-bold text-sm transition-all ${!showShop ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm' : 'text-slate-400 dark:text-slate-500'}`}
                       >
                         已擁有
                       </button>
                       <button 
                         onClick={() => setShowShop(true)} 
-                        className={`flex-1 py-2 rounded-lg font-bold text-sm transition-all ${showShop ? 'bg-white text-amber-600 shadow-sm' : 'text-slate-400'}`}
+                        className={`flex-1 py-2 rounded-lg font-bold text-sm transition-all ${showShop ? 'bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-300 shadow-sm' : 'text-slate-400 dark:text-slate-500'}`}
                       >
                         商店
                       </button>
@@ -282,7 +282,7 @@ const WorldView: React.FC<Props> = ({
                                     flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors border
                                     ${isActive 
                                         ? 'bg-slate-800 text-white border-slate-800' 
-                                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                                        : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700'
                                     }
                                 `}
                               >
@@ -308,10 +308,10 @@ const WorldView: React.FC<Props> = ({
                                             placeDecoration(currentArea.id, item.id);
                                             setShowInventory(false);
                                         }}
-                                        className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col items-center gap-3 hover:border-indigo-400 hover:shadow-md transition-all group text-left relative"
+                                        className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-2xl p-4 flex flex-col items-center gap-3 hover:border-indigo-400 hover:shadow-md transition-all group text-left relative"
                                     >
                                         {count > 1 && (
-                                            <div className="absolute top-2 right-2 bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-full border border-slate-200">
+                                            <div className="absolute top-2 right-2 bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-slate-200 dark:border-white/10">
                                                 x{count}
                                             </div>
                                         )}
@@ -323,14 +323,14 @@ const WorldView: React.FC<Props> = ({
                                             <div className="flex justify-between items-center mb-1">
                                                 <span className="font-bold text-slate-700">{item.name}</span>
                                             </div>
-                                            <span className="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">
+                                            <span className="text-[10px] bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-300 px-2 py-0.5 rounded-full">
                                                 {item.type === 'plant' ? '植物' : '家具'}
                                             </span>
                                         </div>
                                     </button>
                                 );
                             }) : (
-                                <div className="col-span-2 flex flex-col items-center justify-center py-12 text-slate-400">
+                                <div className="col-span-2 flex flex-col items-center justify-center py-12 text-slate-400 dark:text-slate-500">
                                     <Package size={48} className="mb-2 opacity-20" />
                                     <p>倉庫是空的</p>
                                     <button onClick={() => setShowShop(true)} className="mt-2 text-indigo-500 font-bold text-sm hover:underline">去商店逛逛</button>
@@ -344,12 +344,12 @@ const WorldView: React.FC<Props> = ({
                                 return (
                                     <div 
                                         key={item.id}
-                                        className="bg-white border border-slate-200 rounded-2xl p-3 flex flex-col gap-3 relative overflow-hidden group hover:border-amber-200 transition-colors"
+                                        className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-2xl p-3 flex flex-col gap-3 relative overflow-hidden group hover:border-amber-200 transition-colors"
                                     >
                                         <div className="w-full aspect-square rounded-xl bg-slate-50 flex items-center justify-center text-5xl group-hover:scale-105 transition-transform duration-300 relative overflow-hidden">
                                             {item.emoji}
                                             <div className="absolute top-2 left-2">
-                                                <span className="text-[10px] bg-white/80 backdrop-blur-sm text-slate-500 px-2 py-0.5 rounded-full border border-slate-100 font-bold">
+                                                <span className="text-[10px] bg-white/80 dark:bg-slate-700/80 backdrop-blur-sm text-slate-500 dark:text-slate-300 px-2 py-0.5 rounded-full border border-slate-100 dark:border-slate-600 font-bold">
                                                     {item.type === 'plant' ? '植物' : '家具'}
                                                 </span>
                                             </div>
@@ -364,7 +364,7 @@ const WorldView: React.FC<Props> = ({
 
                                         <div className="flex flex-col gap-1">
                                             <div className="font-bold text-slate-700 leading-tight">{item.name}</div>
-                                            <div className="text-xs text-slate-400 line-clamp-1">{item.description}</div>
+                                            <div className="text-xs text-slate-400 dark:text-slate-500 line-clamp-1">{item.description}</div>
                                             
                                             <button 
                                                 disabled={gameState.coins < item.price}
@@ -378,7 +378,7 @@ const WorldView: React.FC<Props> = ({
                                     </div>
                                 );
                             }) : (
-                                <div className="col-span-2 text-center text-slate-400 py-12">
+                                <div className="col-span-2 text-center text-slate-400 dark:text-slate-500 py-12">
                                     <Store size={48} className="mx-auto mb-2 opacity-20" />
                                     <p>沒有符合的商品</p>
                                 </div>
@@ -391,9 +391,9 @@ const WorldView: React.FC<Props> = ({
 
           {/* Pet Selector Modal */}
           {showPetSelector && (
-              <div className="absolute inset-0 bg-white/95 backdrop-blur-md z-50 flex flex-col p-6 rounded-[2.5rem] animate-in slide-in-from-bottom-10">
+              <div className="absolute inset-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md z-50 flex flex-col p-6 rounded-[2.5rem] animate-in slide-in-from-bottom-10">
                   <div className="flex justify-between items-center mb-6">
-                      <h3 className="text-xl font-bold text-slate-800 flex items-center gap-2">
+                      <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
                           <Users size={20} /> 選擇居民
                       </h3>
                       <button onClick={() => setShowPetSelector(false)} className="p-2 bg-slate-100 rounded-full"><ChevronLeft size={20} /></button>
