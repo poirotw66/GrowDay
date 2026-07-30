@@ -221,6 +221,17 @@ export function MainHabitView({
 
   return (
     <div className="min-h-screen bg-surface dark:bg-slate-900 font-sans text-ink dark:text-white p-4 lg:p-8 relative transition-colors duration-300">
+      {/* Ambient wash: keeps the large empty canvas from reading as flat paper */}
+      <div
+        className="pointer-events-none fixed inset-0 z-0 opacity-70 dark:opacity-100"
+        aria-hidden
+        style={{
+          backgroundImage:
+            'radial-gradient(60rem 40rem at 12% -10%, rgb(20 184 166 / 0.10), transparent 60%), radial-gradient(50rem 32rem at 95% 8%, rgb(249 115 22 / 0.07), transparent 55%)',
+        }}
+      />
+
+      <div className="relative z-10">
       {syncStatus === 'error' && (
         <div className="max-w-7xl mx-auto mb-4">
           <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-500/40 dark:bg-red-950/60 dark:text-red-100 shadow-sm">
@@ -270,11 +281,11 @@ export function MainHabitView({
           />
 
           <main className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
-            <section className="lg:col-span-4 flex flex-col gap-3 lg:gap-4 order-2 lg:order-1">
+            <section className="lg:col-span-4 flex flex-col gap-3 lg:gap-4 order-2 lg:order-1 lg:sticky lg:top-8 lg:self-start">
               <PetDisplay
                 habit={activeHabit}
                 justStamped={justStamped}
-                className="w-full shadow-lg border border-slate-100 dark:border-slate-700 flex-shrink-0"
+                className="w-full flex-shrink-0"
                 onRetire={onRetireHabit}
               />
               <div className="flex-shrink-0">
@@ -283,15 +294,12 @@ export function MainHabitView({
             </section>
 
             <section className="lg:col-span-8 flex flex-col gap-3 lg:gap-4 order-1 lg:order-2">
-              <div className="flex justify-end px-2 flex-shrink-0 z-10">
-                <div className="bg-slate-100 dark:bg-slate-700 p-1 rounded-xl flex gap-1 shadow-inner">
+              <div className="flex justify-end px-1 flex-shrink-0 z-10">
+                <div className="gd-segment" role="group" aria-label="日曆檢視模式">
                   <button
                     onClick={handleSetCalendarModeSingle}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-800 ${
-                      calendarMode === 'single'
-                        ? 'bg-white dark:bg-slate-600 text-primary dark:text-primary-light shadow-sm'
-                        : 'text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-200'
-                    }`}
+                    className="gd-segment-item"
+                    data-active={calendarMode === 'single'}
                     aria-label="單項日曆"
                     aria-pressed={calendarMode === 'single'}
                   >
@@ -299,11 +307,8 @@ export function MainHabitView({
                   </button>
                   <button
                     onClick={handleSetCalendarModeOverall}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-800 ${
-                      calendarMode === 'overall'
-                        ? 'bg-white dark:bg-slate-600 text-primary dark:text-primary-light shadow-sm'
-                        : 'text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-200'
-                    }`}
+                    className="gd-segment-item"
+                    data-active={calendarMode === 'overall'}
                     aria-label="整體日曆"
                     aria-pressed={calendarMode === 'overall'}
                   >
@@ -312,7 +317,7 @@ export function MainHabitView({
                 </div>
               </div>
 
-              <div className="relative min-h-[540px] rounded-[2rem] overflow-hidden bg-surface dark:bg-slate-800 border border-primary/10 dark:border-slate-700 shadow-lg transition-shadow duration-200 hover:shadow-xl">
+              <div className="relative min-h-[540px] rounded-5xl overflow-hidden bg-white dark:bg-slate-800/80 border border-slate-200/70 dark:border-white/5 shadow-md transition-shadow duration-300 hover:shadow-lg">
                 <div
                   className="absolute inset-0 pointer-events-none z-0 dark:hidden"
                   style={{
@@ -348,6 +353,7 @@ export function MainHabitView({
           </main>
         </SettingsProviderWithModal>
       </ModalProvider>
+      </div>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from 'react';
+import { Sprout } from 'lucide-react';
 import { useHabitEngine } from './hooks/useHabitEngine';
 import { useDailyReminder } from './hooks/useDailyReminder';
 import { useTheme } from './contexts/ThemeContext';
@@ -69,7 +70,21 @@ function App() {
   const handleBackFromWorld = useCallback(() => setCurrentView('habits'), []);
 
   // Early returns AFTER all hooks
-  if (!isLoaded) return <div className="h-screen w-full bg-slate-50 dark:bg-slate-900 flex items-center justify-center text-slate-400 dark:text-slate-500 font-medium">載入中...</div>;
+  if (!isLoaded) {
+    return (
+      <div className="h-screen w-full bg-surface dark:bg-slate-900 flex flex-col items-center justify-center gap-4">
+        <div
+          className="w-12 h-12 rounded-2xl flex items-center justify-center text-white bg-gradient-to-br from-primary-light to-primary-dark shadow-md animate-bounce-short"
+          aria-hidden="true"
+        >
+          <Sprout size={26} fill="currentColor" />
+        </div>
+        <p className="text-sm font-medium text-slate-400 dark:text-slate-500" role="status">
+          載入中…
+        </p>
+      </div>
+    );
+  }
 
   // Entry choice: Google login or continue as guest (only when Firebase enabled and user not signed in)
   if (isFirebaseEnabled && !user && !choseGuest && !getGuestChoiceStored()) {

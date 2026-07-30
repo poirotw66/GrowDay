@@ -290,25 +290,12 @@ export function getTheme(style: CalendarStyle, month: number): CalendarThemeConf
                 backgroundSize: '32px 32px',
               }}
             />
+            {/* Accent wash from the month's colour — the cover art carries the
+                masthead, so no competing stickers over it. */}
             <div
-              className="absolute -top-10 -left-8 w-40 h-32 rotate-[-6deg] bg-gradient-to-br from-slate-900 via-slate-800 to-slate-600 shadow-2xl"
-              style={{
-                clipPath:
-                  'polygon(5% 0, 95% 3%, 100% 90%, 95% 100%, 10% 97%, 0 80%)',
-              }}
-            >
-              <div className="absolute bottom-3 left-4 text-xs font-semibold tracking-[0.2em] text-slate-200 uppercase">
-                Monthly Issue
-              </div>
-              <div className="absolute top-4 left-4 text-[10px] font-medium text-slate-300/70 uppercase">
-                GrowDay
-              </div>
-            </div>
-            <div
-              className="absolute top-8 right-6 w-20 h-20 rounded-2xl bg-gradient-to-br from-white to-slate-100 shadow-xl border border-white/70 flex items-center justify-center"
-            >
-              <DoodleIcon size={40} color={accent} />
-            </div>
+              className="absolute -top-24 -right-16 w-72 h-72 rounded-full pointer-events-none opacity-[0.14] blur-2xl"
+              style={{ backgroundColor: accent }}
+            />
           </>
         ),
       };
