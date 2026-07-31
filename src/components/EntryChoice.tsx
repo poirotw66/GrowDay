@@ -1,15 +1,10 @@
 import React from 'react';
 import { LogIn, User, Sprout } from 'lucide-react';
 
-const GUEST_CHOICE_KEY = 'growday_guest_choice';
+import { getGuestChoiceStored, setGuestChoiceStored } from '../utils/guestChoice';
 
-export function getGuestChoiceStored(): boolean {
-  return typeof localStorage !== 'undefined' && localStorage.getItem(GUEST_CHOICE_KEY) === 'true';
-}
-
-export function setGuestChoiceStored(): void {
-  localStorage.setItem(GUEST_CHOICE_KEY, 'true');
-}
+// Re-exported for existing callers; the storage lives in utils/guestChoice.
+export { getGuestChoiceStored, setGuestChoiceStored };
 
 interface Props {
   onSignIn: () => Promise<void>;

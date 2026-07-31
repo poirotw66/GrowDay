@@ -3,8 +3,8 @@
  * Handles uploading images to Firebase Storage and retrieving URLs
  */
 
-import { storage, isFirebaseEnabled } from '../firebase';
-import { ref, uploadBytes, getDownloadURL, deleteObject, type UploadResult } from 'firebase/storage';
+import { isFirebaseEnabled, loadStorage } from '../firebase';
+import type { UploadResult } from 'firebase/storage';
 import { CustomStamp } from '../types';
 
 const _STAMPS_PATH = 'users/{userId}/stamps/{stampId}';
@@ -21,6 +21,10 @@ export async function uploadCustomStampToStorage(
   userId: string,
   stampId: string
 ): Promise<string> {
+  const [storage, { ref, uploadBytes, getDownloadURL }] = await Promise.all([
+    loadStorage(),
+    import('firebase/storage'),
+  ]);
   if (!storage || !isFirebaseEnabled) {
     throw new Error('Firebase Storage is not enabled');
   }
@@ -64,6 +68,10 @@ export async function deleteCustomStampFromStorage(
   userId: string,
   stampId: string
 ): Promise<void> {
+  const [storage, { ref, deleteObject }] = await Promise.all([
+    loadStorage(),
+    import('firebase/storage'),
+  ]);
   if (!storage || !isFirebaseEnabled) {
     return; // Silently fail if Storage is not enabled
   }
@@ -89,7 +97,7 @@ export async function migrateStampsToFirebase(
   stamps: Record<string, CustomStamp>,
   userId: string
 ): Promise<Record<string, CustomStamp>> {
-  if (!storage || !isFirebaseEnabled) {
+  if (!isFirebaseEnabled) {
     return stamps; // Return unchanged if Storage is not enabled
   }
 
@@ -133,5 +141,5 @@ export async function migrateStampsToFirebase(
  * Check if Firebase Storage is available
  */
 export function isStorageAvailable(): boolean {
-  return Boolean(storage && isFirebaseEnabled);
+  return isFirebaseEnabled;
 }
