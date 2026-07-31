@@ -1,4 +1,5 @@
 import { Goal, GoalPeriod, Habit } from '../types';
+import { toDateString } from './dateUtils';
 
 // Goal reward calculation
 export function calculateGoalReward(period: GoalPeriod, targetDays: number): number {
@@ -72,7 +73,7 @@ export function isGoalCompleted(
   completedGoals: { goalId: string; periodStart: string }[]
 ): boolean {
   const periodStart = getPeriodStart(goal.period);
-  const periodStartStr = periodStart.toISOString().split('T')[0];
+  const periodStartStr = toDateString(periodStart);
   
   // Check if already completed in this period
   return completedGoals.some(

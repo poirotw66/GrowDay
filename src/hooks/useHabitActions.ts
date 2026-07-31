@@ -10,7 +10,7 @@ import {
   CustomStamp,
 } from '../types';
 import { calculateLevel, calculateStreak } from '../utils/gameLogic';
-import { getTodayString } from '../utils/dateUtils';
+import { getTodayString, toDateString } from '../utils/dateUtils';
 import { assignRandomPet } from '../utils/petData';
 import { DEFAULT_STAMP_COLOR } from '../utils/stampIcons';
 import {
@@ -387,7 +387,7 @@ export function useHabitActions(
           d <= end;
           d.setDate(d.getDate() + 1)
         ) {
-          const dateStr = d.toISOString().split('T')[0];
+          const dateStr = toDateString(d);
           if (!newLogs[dateStr]?.stamped) {
             newLogs[dateStr] = {
               date: dateStr,
@@ -534,7 +534,7 @@ export function useHabitActions(
           newCompletedGoals.push({
             goalId: goal.id,
             completedAt: new Date().toISOString(),
-            periodStart: periodStart.toISOString().split('T')[0],
+            periodStart: toDateString(periodStart),
           });
           totalCoinsEarned += goal.coinReward;
         }

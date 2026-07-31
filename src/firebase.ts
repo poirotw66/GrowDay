@@ -1,12 +1,21 @@
 /**
  * Firebase initialization for Auth (Google) and Firestore (game state sync).
  * Set VITE_FIREBASE_* in .env.local - see docs/FIREBASE_SETUP.md.
+ *
+ * The SDK is loaded on demand. It is roughly half the JavaScript this app
+ * ships and is entirely optional at runtime — without configuration, or for a
+ * guest who never signs in, none of it needs to be downloaded. So every import
+ * below is a type-only import (erased at build time) and the real modules come
+ * in through dynamic import(), which lets the bundler split them into their own
+ * chunks. Anything added here must keep that property: a top-level
+ * `import ... from 'firebase/...'` would pull the SDK straight back into the
+ * main bundle.
  */
 
-import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
-import { getAuth, type Auth } from 'firebase/auth';
-import { getFirestore, doc, getDoc, getDocFromServer, setDoc, type Firestore } from 'firebase/firestore';
-import { getStorage, type FirebaseStorage } from 'firebase/storage';
+import type { FirebaseApp } from 'firebase/app';
+import type { Auth } from 'firebase/auth';
+import type { Firestore } from 'firebase/firestore';
+import type { FirebaseStorage } from 'firebase/storage';
 
 // Helper to clean environment variables (remove quotes and trailing commas)
 const cleanEnvVar = (value: string | undefined): string | undefined => {
@@ -23,28 +32,64 @@ const firebaseConfig = {
   appId: cleanEnvVar(import.meta.env.VITE_FIREBASE_APP_ID),
 };
 
-function getFirebase(): { app: FirebaseApp; auth: Auth; db: Firestore; storage: FirebaseStorage } | null {
-  if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
-    return null;
+/**
+ * Whether Firebase *can* be used. Derived from configuration alone so callers
+ * can branch on it during render without waiting for a download.
+ */
+export const isFirebaseEnabled = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
+
+let appPromise: Promise<FirebaseApp> | null = null;
+let authPromise: Promise<Auth> | null = null;
+let dbPromise: Promise<Firestore> | null = null;
+let storagePromise: Promise<FirebaseStorage> | null = null;
+
+function loadApp(): Promise<FirebaseApp> {
+  if (!appPromise) {
+    appPromise = import('firebase/app').then(({ initializeApp, getApps }) =>
+      getApps().length === 0 ? initializeApp(firebaseConfig) : (getApps()[0] as FirebaseApp),
+    );
   }
-  const app = getApps().length === 0 ? initializeApp(firebaseConfig) : (getApps()[0] as FirebaseApp);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-  const storage = getStorage(app);
-  return { app, auth, db, storage };
+  return appPromise;
 }
 
-export const firebase = getFirebase();
-export const auth = firebase?.auth ?? null;
-export const db = firebase?.db ?? null;
-export const storage = firebase?.storage ?? null;
-export const isFirebaseEnabled = Boolean(firebase);
+/** Resolves the Auth instance, or null when Firebase is not configured. */
+export function loadAuth(): Promise<Auth | null> {
+  if (!isFirebaseEnabled) return Promise.resolve(null);
+  if (!authPromise) {
+    authPromise = Promise.all([loadApp(), import('firebase/auth')]).then(([app, { getAuth }]) =>
+      getAuth(app),
+    );
+  }
+  return authPromise;
+}
+
+/** Resolves the Firestore instance, or null when Firebase is not configured. */
+export function loadDb(): Promise<Firestore | null> {
+  if (!isFirebaseEnabled) return Promise.resolve(null);
+  if (!dbPromise) {
+    dbPromise = Promise.all([loadApp(), import('firebase/firestore')]).then(
+      ([app, { getFirestore }]) => getFirestore(app),
+    );
+  }
+  return dbPromise;
+}
+
+/** Resolves the Storage instance, or null when Firebase is not configured. */
+export function loadStorage(): Promise<FirebaseStorage | null> {
+  if (!isFirebaseEnabled) return Promise.resolve(null);
+  if (!storagePromise) {
+    storagePromise = Promise.all([loadApp(), import('firebase/storage')]).then(
+      ([app, { getStorage }]) => getStorage(app),
+    );
+  }
+  return storagePromise;
+}
 
 // Debug helper: Log Firebase config status (always log in production for debugging)
 if (typeof window !== 'undefined') {
   const isDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
   const debugEnabled = new URLSearchParams(window.location.search).has('debug-firebase');
-  
+
   // Always log in production, or if debug-firebase is in URL (intentional debug output)
   if (!isDev || debugEnabled) {
     /* eslint-disable no-console */
@@ -56,16 +101,15 @@ if (typeof window !== 'undefined') {
     console.log('Storage Bucket:', firebaseConfig.storageBucket || '❌ Missing');
     console.log('Messaging Sender ID:', firebaseConfig.messagingSenderId || '❌ Missing');
     console.log('App ID:', firebaseConfig.appId || '❌ Missing');
-    console.log('Firebase Initialized:', isFirebaseEnabled ? '✅ Yes' : '❌ No');
-    console.log('Auth Available:', auth ? '✅ Yes' : '❌ No');
-    console.log('Firestore Available:', db ? '✅ Yes' : '❌ No');
-    
+    console.log('Firebase Configured:', isFirebaseEnabled ? '✅ Yes' : '❌ No');
+    console.log('SDK loading:', 'on demand (auth on sign-in, firestore on sync, storage on upload)');
+
     // Check raw environment variables
     console.log('Raw env vars:', {
       VITE_FIREBASE_API_KEY: import.meta.env.VITE_FIREBASE_API_KEY ? 'Set' : 'Missing',
       VITE_FIREBASE_PROJECT_ID: import.meta.env.VITE_FIREBASE_PROJECT_ID ? 'Set' : 'Missing',
     });
-    
+
     if (!isFirebaseEnabled) {
       console.error('❌ Firebase is NOT enabled. Check:');
       console.error('1. GitHub Secrets are set correctly');
@@ -82,6 +126,8 @@ const GAME_STATE_FIELD = 'gameState';
 const UPDATED_AT_FIELD = 'updatedAt';
 
 export async function getGameStateForUser(uid: string): Promise<unknown | null> {
+  const { doc, getDoc, getDocFromServer } = await import('firebase/firestore');
+  const db = await loadDb();
   if (!db) {
     throw new Error('Firestore is not initialized. Please check your Firebase configuration.');
   }
@@ -112,6 +158,8 @@ export async function getGameStateForUser(uid: string): Promise<unknown | null> 
  * Use full document write (no merge) so the entire gameState is replaced and not merged.
  */
 export async function setGameStateForUser(uid: string, gameState: unknown): Promise<void> {
+  const { doc, setDoc } = await import('firebase/firestore');
+  const db = await loadDb();
   if (!db) {
     throw new Error('Firestore is not initialized. Please check your Firebase configuration.');
   }

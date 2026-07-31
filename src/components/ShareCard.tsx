@@ -3,6 +3,7 @@ import { Habit, GameState } from '../types';
 import { X, Download, Share2, Camera, Sparkles } from 'lucide-react';
 import { getPetStage } from '../utils/gameLogic';
 import { PET_DEFINITIONS } from '../utils/petData';
+import { getTodayString } from '../utils/dateUtils';
 
 interface Props {
   habit: Habit;
@@ -58,7 +59,7 @@ const ShareCard: React.FC<Props> = memo(function ShareCard({ habit, gameState, o
     if (!generatedImage) return;
     
     const link = document.createElement('a');
-    link.download = `growday_${habit.name}_${new Date().toISOString().split('T')[0]}.png`;
+    link.download = `growday_${habit.name}_${getTodayString()}.png`;
     link.href = generatedImage;
     link.click();
   }, [generatedImage, habit.name]);

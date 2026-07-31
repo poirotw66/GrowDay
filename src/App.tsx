@@ -3,6 +3,7 @@ import { Sprout } from 'lucide-react';
 import { useHabitEngine } from './hooks/useHabitEngine';
 import { useDailyReminder } from './hooks/useDailyReminder';
 import { useTheme } from './contexts/ThemeContext';
+import { getTodayString } from './utils/dateUtils';
 import { useAuth } from './contexts/AuthContext';
 import Onboarding from './components/Onboarding';
 import EntryChoice, { getGuestChoiceStored } from './components/EntryChoice';
@@ -10,7 +11,7 @@ import WorldViewPage from './views/WorldViewPage';
 import MainHabitView from './views/MainHabitView';
 
 function App() {
-  const { user, signInWithGoogle, signOut, isFirebaseEnabled, signInLoading, signInError } = useAuth();
+  const { user, signInWithGoogle, signOut, isFirebaseEnabled, signInLoading, signInError, authPending } = useAuth();
   const {
     gameState,
     activeHabit,
@@ -69,8 +70,11 @@ function App() {
   }, [newlyUnlockedAchievements, dismissToast]);
   const handleBackFromWorld = useCallback(() => setCurrentView('habits'), []);
 
-  // Early returns AFTER all hooks
-  if (!isLoaded) {
+  // Early returns AFTER all hooks.
+  // authPending covers the returning signed-in user: hold the splash until the
+  // session is restored rather than flashing the sign-in screen at them. New
+  // visitors and guests are not made to wait for the auth download.
+  if (!isLoaded || authPending) {
     return (
       <div className="h-screen w-full bg-surface dark:bg-slate-900 flex flex-col items-center justify-center gap-4">
         <div
@@ -147,7 +151,7 @@ function App() {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `growday_backup_${new Date().toISOString().split('T')[0]}.json`;
+        a.download = `growday_backup_${getTodayString()}.json`;
         a.click();
         URL.revokeObjectURL(url);
       }}

@@ -1,5 +1,6 @@
 import React, { memo, useMemo } from 'react';
 import { Habit } from '../types';
+import { toDateString } from '../utils/dateUtils';
 import { TrendingUp, Calendar, Target, Award } from 'lucide-react';
 
 interface Props {
@@ -19,7 +20,7 @@ const StatsChart: React.FC<Props> = memo(function StatsChart({ habit, onClose })
     for (let i = 6; i >= 0; i--) {
       const date = new Date(now);
       date.setDate(date.getDate() - i);
-      const dateStr = date.toISOString().split('T')[0];
+      const dateStr = toDateString(date);
       const log = logs[dateStr];
       last7Days.push({
         date: dateStr,
@@ -42,7 +43,7 @@ const StatsChart: React.FC<Props> = memo(function StatsChart({ habit, onClose })
         checkDate.setDate(checkDate.getDate() + d);
         if (checkDate <= now) {
           total++;
-          const dateStr = checkDate.toISOString().split('T')[0];
+          const dateStr = toDateString(checkDate);
           const log = logs[dateStr];
           if (log?.stamped) {
             count++;

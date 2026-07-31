@@ -1,6 +1,7 @@
 
 import { PetStage, LevelConfig, DayLog, PetColor } from '../types';
 import { getColorBg } from './petData';
+import { parseDateString, toDateString } from './dateUtils';
 
 // Define thresholds for evolution
 export const STAGE_THRESHOLDS = {
@@ -53,8 +54,10 @@ export const calculateLevel = (exp: number): number => {
 // Calculate streak based on logs
 export const calculateStreak = (logs: Record<string, DayLog>, todayStr: string): number => {
   let streak = 0;
+  // Local midnight, so stepping back a day and re-formatting stays on the same
+  // calendar days the log keys use — in every timezone, DST included.
   // eslint-disable-next-line prefer-const
-  let checkDate = new Date(todayStr);
+  let checkDate = parseDateString(todayStr);
 
   // Check if today is stamped
   if (logs[todayStr]?.stamped) {
@@ -66,7 +69,7 @@ export const calculateStreak = (logs: Record<string, DayLog>, todayStr: string):
   checkDate.setDate(checkDate.getDate() - 1); // Move to yesterday
 
   while (true) {
-    const dateStr = checkDate.toISOString().split('T')[0];
+    const dateStr = toDateString(checkDate);
     if (logs[dateStr]?.stamped) {
       streak++;
       checkDate.setDate(checkDate.getDate() - 1);
