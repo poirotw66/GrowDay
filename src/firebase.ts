@@ -16,6 +16,8 @@ import type { FirebaseApp } from 'firebase/app';
 import type { Auth } from 'firebase/auth';
 import type { Firestore } from 'firebase/firestore';
 import type { FirebaseStorage } from 'firebase/storage';
+import type { GameState } from './types';
+import { mergeGameState } from './utils/mergeGameState';
 
 // Helper to clean environment variables (remove quotes and trailing commas)
 const cleanEnvVar = (value: string | undefined): string | undefined => {
@@ -155,15 +157,33 @@ export async function getGameStateForUser(uid: string): Promise<unknown | null> 
 /**
  * Firestore does not accept undefined as a field value. Serialize via JSON to strip
  * undefined (e.g. habit.petNickname, DayLog.position) before writing.
- * Use full document write (no merge) so the entire gameState is replaced and not merged.
+ *
+ * The write runs in a transaction that re-reads the stored save and merges the
+ * local one into it. A plain overwrite here was silently destroying check-ins:
+ * with two devices open, whichever uploaded second replaced the other's day.
+ * The transaction also closes the race between the read and the write, so a
+ * check-in landing from another device mid-flight is not lost either.
+ *
+ * Returns the state that was actually stored, which may contain data this
+ * device had not seen — callers should adopt it.
  */
-export async function setGameStateForUser(uid: string, gameState: unknown): Promise<void> {
-  const { doc, setDoc } = await import('firebase/firestore');
+export async function setGameStateForUser(
+  uid: string,
+  gameState: GameState,
+): Promise<GameState> {
+  const { doc, runTransaction } = await import('firebase/firestore');
   const db = await loadDb();
   if (!db) {
     throw new Error('Firestore is not initialized. Please check your Firebase configuration.');
   }
   const ref = doc(db, USERS_COLLECTION, uid);
-  const sanitized = JSON.parse(JSON.stringify(gameState));
-  await setDoc(ref, { [GAME_STATE_FIELD]: sanitized, [UPDATED_AT_FIELD]: new Date().toISOString() });
+
+  return runTransaction(db, async (tx) => {
+    const snap = await tx.get(ref);
+    const stored = snap.exists() ? (snap.data()?.[GAME_STATE_FIELD] as GameState | undefined) : undefined;
+    const merged = mergeGameState(gameState, stored ?? null);
+    const sanitized = JSON.parse(JSON.stringify(merged));
+    tx.set(ref, { [GAME_STATE_FIELD]: sanitized, [UPDATED_AT_FIELD]: new Date().toISOString() });
+    return sanitized as GameState;
+  });
 }

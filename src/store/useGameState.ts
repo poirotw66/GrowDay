@@ -24,6 +24,7 @@ import {
   selectGameState,
   selectSetGameState,
 } from './gameStateStore';
+import { mergeGameState } from '../utils/mergeGameState';
 
 export function setPendingSync(pending: boolean): void {
   if (pending) localStorage.setItem(PENDING_SYNC_KEY, '1');
@@ -131,7 +132,14 @@ export function useGameState(): {
         const currentHasHabits = Object.keys(currentState.habits).length > 0;
 
         if (remoteObj && !hasPendingSync && remoteHasHabits) {
-          const updatedState = applyMigration(remoteObj);
+          // Fold in anything this device already has rather than replacing it:
+          // habits created or stamped while signed out would otherwise vanish.
+          // With no local habits there is nothing to preserve, and merging an
+          // empty state would only push its defaults over the stored settings.
+          const remoteState = applyMigration(remoteObj);
+          const updatedState = currentHasHabits
+            ? mergeGameState(currentState, remoteState)
+            : remoteState;
           if (
             isStorageAvailable() &&
             updatedState.customStamps
@@ -310,8 +318,14 @@ export function useGameState(): {
       setPendingSync(true);
       const state = useGameStore.getState().gameState;
       setGameStateForUser(user.uid, state)
-        .then(() => {
+        .then((stored) => {
           setPendingSync(false);
+          // The upload merges against whatever is stored, so it can come back
+          // carrying another device's check-ins. Adopt them; the next pass
+          // merges to the same value and settles.
+          if (JSON.stringify(stored) !== JSON.stringify(state)) {
+            setGameState(stored);
+          }
           setSyncStatus('synced');
           setTimeout(() => setSyncStatus('idle'), 2000);
         })
@@ -321,7 +335,7 @@ export function useGameState(): {
         });
     }, 1500);
     return () => clearTimeout(t);
-  }, [gameState, isLoaded, user]);
+  }, [gameState, isLoaded, user, setGameState]);
 
   const activeHabit =
     gameState.activeHabitId != null

@@ -106,8 +106,10 @@ export default function DataManagement() {
                   setIsLoadingFirebase(true);
                   setFirebaseError(null);
                   try {
-                    await setGameStateForUser(userId, gameState);
-                    setFirebaseData(gameState);
+                    // Show what was actually stored: the upload merges against
+                    // the existing document, so it can differ from what we sent.
+                    const stored = await setGameStateForUser(userId, gameState);
+                    setFirebaseData(stored);
                     alert('資料已成功上傳到 Firestore！');
                   } catch (e) {
                     const errorMsg = e instanceof Error ? e.message : String(e);
