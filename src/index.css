@@ -26,7 +26,7 @@
   --color-cta-light: #FB923C;
   --color-cta-dark: #EA580C;
 
-  --color-surface: #F2FBF8;
+  --color-surface: #F7F8F7;
   --color-ink: #123F3C;
 
   /**
@@ -47,8 +47,8 @@
   --color-slate-950: #071514;
 
   /* Radii */
-  --radius-4xl: 1.75rem;
-  --radius-5xl: 2.25rem;
+  --radius-4xl: 1.25rem;
+  --radius-5xl: 1.5rem;
 
   /**
    * Soft, layered, teal-tinted elevation. Ambient shadows read as light in a
@@ -56,9 +56,9 @@
    */
   --shadow-2xs: 0 1px 1px rgb(12 47 45 / 0.04);
   --shadow-xs: 0 1px 2px rgb(12 47 45 / 0.05);
-  --shadow-sm: 0 1px 2px rgb(12 47 45 / 0.05), 0 2px 6px -2px rgb(12 47 45 / 0.06);
-  --shadow-md: 0 2px 4px rgb(12 47 45 / 0.05), 0 8px 20px -6px rgb(12 47 45 / 0.10);
-  --shadow-lg: 0 4px 8px rgb(12 47 45 / 0.05), 0 16px 32px -12px rgb(12 47 45 / 0.14);
+  --shadow-sm: 0 1px 2px rgb(12 47 45 / 0.04), 0 1px 3px rgb(12 47 45 / 0.04);
+  --shadow-md: 0 1px 2px rgb(12 47 45 / 0.04), 0 4px 12px -4px rgb(12 47 45 / 0.08);
+  --shadow-lg: 0 2px 4px rgb(12 47 45 / 0.04), 0 10px 24px -8px rgb(12 47 45 / 0.10);
   --shadow-xl: 0 8px 16px rgb(12 47 45 / 0.06), 0 28px 56px -20px rgb(12 47 45 / 0.18);
   --shadow-2xl: 0 12px 24px rgb(12 47 45 / 0.08), 0 40px 80px -28px rgb(12 47 45 / 0.26);
 

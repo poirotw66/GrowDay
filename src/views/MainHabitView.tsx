@@ -6,6 +6,7 @@ import PetDisplay from '../components/PetDisplay';
 import CalendarView from '../components/CalendarView';
 import OverallCalendarView from '../components/OverallCalendarView';
 import StatsBar from '../components/StatsBar';
+import HabitList from '../components/HabitList';
 import AchievementToast from '../components/AchievementToast';
 import ModalLayer from '../components/ModalLayer';
 import AppNavbar from '../components/AppNavbar';
@@ -82,6 +83,24 @@ function getEvolutionForLevel(nextLevel: number): EvolutionState | null {
     return { fromStage: PetStage.CHILD, toStage: PetStage.ADULT, label: '完全體' };
   }
   return null;
+}
+
+function HabitListSection({
+  gameState,
+  onSwitchHabit,
+}: {
+  gameState: GameState;
+  onSwitchHabit: (id: string) => void;
+}) {
+  const modal = useModal();
+  return (
+    <HabitList
+      gameState={gameState}
+      onSwitch={onSwitchHabit}
+      onAdd={modal.openAddModal}
+      onOpenCompendium={modal.openCompendium}
+    />
+  );
 }
 
 function SettingsProviderWithModal({ value, setShowSettings, children }: SettingsProviderWithModalProps) {
@@ -263,16 +282,6 @@ export function MainHabitView({
 
   return (
     <div className="min-h-screen bg-surface dark:bg-slate-900 font-sans text-ink dark:text-white p-4 lg:p-8 relative transition-colors duration-300">
-      {/* Ambient wash: keeps the large empty canvas from reading as flat paper */}
-      <div
-        className="pointer-events-none fixed inset-0 z-0 opacity-70 dark:opacity-100"
-        aria-hidden
-        style={{
-          backgroundImage:
-            'radial-gradient(60rem 40rem at 12% -10%, rgb(20 184 166 / 0.10), transparent 60%), radial-gradient(50rem 32rem at 95% 8%, rgb(249 115 22 / 0.07), transparent 55%)',
-        }}
-      />
-
       <div className="relative z-10">
       {syncStatus === 'error' && (
         <div className="max-w-7xl mx-auto mb-4">
@@ -332,7 +341,6 @@ export function MainHabitView({
             setShowMoreMenu={setShowMoreMenu}
             onGoToWorld={onGoToWorld}
             gameState={gameState}
-            onSwitchHabit={onSwitchHabit}
           />
 
           <main className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
@@ -346,6 +354,10 @@ export function MainHabitView({
               <div className="flex-shrink-0">
                 <StatsBar habit={activeHabit} monthlyCount={currentMonthCount} />
               </div>
+              <HabitListSection
+                gameState={gameState}
+                onSwitchHabit={onSwitchHabit}
+              />
             </section>
 
             <section className="lg:col-span-8 flex flex-col gap-3 lg:gap-4 order-1 lg:order-2">
@@ -372,23 +384,7 @@ export function MainHabitView({
                 </div>
               </div>
 
-              <div className="relative min-h-[540px] rounded-5xl overflow-hidden bg-white dark:bg-slate-800/80 border border-slate-200/70 dark:border-white/5 shadow-md transition-shadow duration-300 hover:shadow-lg">
-                <div
-                  className="absolute inset-0 pointer-events-none z-0 dark:hidden"
-                  style={{
-                    backgroundImage: 'radial-gradient(rgb(20, 184, 166, 0.12) 1px, transparent 1px)',
-                    backgroundSize: '20px 20px',
-                  }}
-                  aria-hidden
-                />
-                <div
-                  className="absolute inset-0 pointer-events-none z-0 hidden dark:block"
-                  style={{
-                    backgroundImage: 'radial-gradient(rgb(71, 85, 105) 1px, transparent 1px)',
-                    backgroundSize: '20px 20px',
-                  }}
-                  aria-hidden
-                />
+              <div className="relative min-h-[540px] rounded-5xl overflow-hidden bg-white dark:bg-slate-800/80 border border-slate-200/70 dark:border-white/5 shadow-sm">
                 <div className="relative z-10 flex flex-col p-3 md:p-5">
                   {calendarMode === 'single' ? (
                     <CalendarView

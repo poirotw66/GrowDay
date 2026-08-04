@@ -1,11 +1,13 @@
 import React from 'react';
 import { Sprout, Map as MapIcon, Trophy, Settings, BarChart3, Bell, Target, Share2, MoreHorizontal } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
-import HabitSwitcher from './HabitSwitcher';
 import SettingsDropdown from './SettingsDropdown';
 import UserMenu from './navbar/UserMenu';
 import { GameState } from '../types';
 import { useModal } from '../contexts/ModalContext';
+import { getTodayString } from '../utils/dateUtils';
+import { getPetEmoji } from '../utils/petData';
+import { getStageConfig } from '../utils/gameLogic';
 
 export interface AppNavbarProps {
   showSettings: boolean;
@@ -24,7 +26,6 @@ export interface AppNavbarProps {
   setShowMoreMenu: React.Dispatch<React.SetStateAction<boolean>>;
   onGoToWorld: () => void;
   gameState: GameState;
-  onSwitchHabit: (id: string) => void;
 }
 
 /**
@@ -59,9 +60,14 @@ export default function AppNavbar({
   setShowMoreMenu,
   onGoToWorld,
   gameState,
-  onSwitchHabit,
 }: AppNavbarProps) {
   const modal = useModal();
+
+  const habits = Object.values(gameState.habits);
+  const today = getTodayString();
+  const doneCount = habits.filter((h) => h.logs[today]?.stamped).length;
+  const activeHabit = gameState.activeHabitId ? gameState.habits[gameState.activeHabitId] : null;
+  const firstName = user?.displayName?.split(' ')[0] ?? user?.email?.split('@')[0];
 
   const openers: Record<(typeof ACTIONS)[number]['key'], () => void> = {
     reminder: modal.openReminder,
@@ -76,15 +82,12 @@ export default function AppNavbar({
       <div className="flex items-center justify-between gap-3 mb-4">
         <div className="flex items-center gap-2.5 shrink-0 group">
           <span
-            className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shrink-0
-                       bg-gradient-to-br from-primary-light to-primary-dark
-                       shadow-md ring-1 ring-inset ring-white/25
-                       transition-transform duration-300 group-hover:-rotate-6"
+            className="w-8 h-8 rounded-xl flex items-center justify-center text-white shrink-0 bg-primary"
             aria-hidden="true"
           >
-            <Sprout size={22} fill="currentColor" />
+            <Sprout size={18} fill="currentColor" />
           </span>
-          <span className="font-heading text-2xl font-bold text-ink dark:text-white tracking-tight">
+          <span className="font-heading text-lg font-bold text-ink dark:text-white tracking-tight">
             GrowDay
           </span>
         </div>
@@ -103,12 +106,9 @@ export default function AppNavbar({
             />
           </div>
 
-          <div className="hidden md:block shrink-0">
-            <ThemeToggle />
-          </div>
-
           {/* Secondary actions — one unified group */}
-          <div className="hidden lg:flex items-center gap-0.5 p-1 rounded-3xl gd-glass shrink-0">
+          <div className="hidden lg:flex items-center gap-0.5 shrink-0">
+            <ThemeToggle />
             {ACTIONS.map(({ key, icon: Icon, label }) => (
               <button
                 key={key}
@@ -152,7 +152,7 @@ export default function AppNavbar({
                       setUserImageError={setUserImageError}
                     />
                   </div>
-                  <div className="md:hidden px-2 pb-2 mb-1 border-b border-slate-100 dark:border-white/5">
+                  <div className="lg:hidden px-2 pb-2 mb-1 border-b border-slate-100 dark:border-white/5 flex justify-start">
                     <ThemeToggle />
                   </div>
                   {ACTIONS.map(({ key, icon: Icon, label }) => (
@@ -176,10 +176,10 @@ export default function AppNavbar({
 
           <button
             onClick={onGoToWorld}
-            className="gd-btn-primary px-3.5 py-2.5 md:px-4 shrink-0 text-sm"
+            className="gd-btn-ghost px-3 py-2 shrink-0 text-xs"
             aria-label="前往世界"
           >
-            <MapIcon size={18} />
+            <MapIcon size={16} />
             <span className="hidden md:inline">前往世界</span>
           </button>
 
@@ -197,12 +197,35 @@ export default function AppNavbar({
         </div>
       </div>
 
-      <HabitSwitcher
-        gameState={gameState}
-        onSwitch={onSwitchHabit}
-        onAdd={modal.openAddModal}
-        onOpenCompendium={modal.openCompendium}
-      />
+      {/* Greeting: the screen opens on where the person stands today, not on
+          the product's own name. */}
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight truncate">
+            {firstName ? `哈囉，${firstName}！` : '今天過得好嗎？'}
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            {habits.length === 0 ? (
+              '開始建立你的第一個習慣'
+            ) : doneCount === habits.length ? (
+              '今天的習慣都完成了，好好休息'
+            ) : (
+              <>
+                今天還有 <span className="gd-numeric font-semibold text-slate-700 dark:text-slate-200">{habits.length - doneCount}</span> 個習慣等著你
+              </>
+            )}
+          </p>
+        </div>
+
+        {activeHabit && (
+          <span
+            className="w-12 h-12 shrink-0 rounded-full bg-primary-50 dark:bg-primary/10 border border-primary/15 flex items-center justify-center text-2xl select-none"
+            aria-hidden
+          >
+            {getPetEmoji(activeHabit.petId, getStageConfig(activeHabit.currentLevel, activeHabit.petColor).stage)}
+          </span>
+        )}
+      </div>
     </header>
   );
 }
