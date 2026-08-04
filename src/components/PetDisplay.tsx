@@ -83,40 +83,41 @@ const PetDisplay: React.FC<Props> = memo(function PetDisplay({ habit, justStampe
              onClick={handleExpand}
              aria-expanded={false}
              aria-label={`展開 ${habit.name} 的精靈卡片`}
-             className={`group w-full text-left ${config.colorBg} rounded-4xl p-4 shadow-sm flex items-center justify-between gap-3 cursor-pointer transition-[box-shadow,transform] duration-300 hover:shadow-md ${className}`}
+             className={`group relative w-full text-left gd-card p-4 flex items-center justify-between gap-3 cursor-pointer overflow-hidden hover:bg-slate-50 dark:hover:bg-slate-800 ${className}`}
           >
-              <div className="flex items-center gap-4 min-w-0">
+              <div className={`absolute inset-0 opacity-40 dark:opacity-25 ${config.colorBg}`} aria-hidden />
+              <div className="relative flex items-center gap-3 min-w-0">
                   {/* Mini Avatar */}
-                  <div className="w-16 h-16 shrink-0 bg-white/70 dark:bg-white/10 rounded-full flex items-center justify-center text-4xl shadow-xs ring-1 ring-inset ring-white/60 dark:ring-white/10">
+                  <div className="w-12 h-12 shrink-0 bg-white/80 dark:bg-white/10 rounded-full flex items-center justify-center text-2xl">
                       {currentEmoji}
                   </div>
 
                   {/* Info */}
                   <div className="min-w-0">
-                      <h2 className="text-lg font-bold text-slate-700 dark:text-slate-50 flex items-center gap-2 truncate">
+                      <h2 className="text-sm font-bold text-slate-800 dark:text-slate-50 flex items-center gap-2 truncate">
                           {habit.name}
                           {habit.petNickname && (
-                            <span className="text-sm font-medium text-slate-500 dark:text-slate-300 truncate">· {habit.petNickname}</span>
+                            <span className="text-xs font-medium text-slate-400 dark:text-slate-500 truncate">· {habit.petNickname}</span>
                           )}
                           {habit.generation && habit.generation > 1 && (
-                             <span className="text-[10px] bg-white/70 dark:bg-white/10 px-2 py-0.5 rounded-full text-slate-500 dark:text-slate-300 shrink-0">Gen {habit.generation}</span>
+                             <span className="text-[10px] bg-white/80 dark:bg-white/10 px-1.5 py-0.5 rounded-full text-slate-400 dark:text-slate-500 shrink-0">Gen {habit.generation}</span>
                           )}
                       </h2>
-                      <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300 font-medium">
-                          <span className="gd-numeric text-amber-600 dark:text-amber-400 font-bold">Lv.{habit.currentLevel}</span>
-                          <span className="w-px h-3 bg-current opacity-25"></span>
+                      <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                          <span className="gd-numeric font-semibold text-slate-700 dark:text-slate-200">Lv.{habit.currentLevel}</span>
+                          <span className="w-px h-2.5 bg-current opacity-25"></span>
                           <span>{config.label}</span>
                       </div>
                       {/* Mini Bar */}
-                      <div className="w-32 h-1.5 bg-white/60 dark:bg-black/25 rounded-full mt-2 overflow-hidden">
-                          <div className="h-full bg-gradient-to-r from-amber-400 to-orange-400 rounded-full transition-[width] duration-700 ease-out" style={{ width: `${progressPercent}%` }}></div>
+                      <div className="w-28 h-1 bg-black/[0.07] dark:bg-white/10 rounded-full mt-2 overflow-hidden">
+                          <div className="h-full bg-primary rounded-full transition-[width] duration-700 ease-out" style={{ width: `${progressPercent}%` }}></div>
                       </div>
                   </div>
               </div>
 
               {/* Expand Hint */}
-              <div className="p-2 shrink-0 bg-white/50 dark:bg-white/10 rounded-full text-slate-500 dark:text-slate-300 transition-transform duration-300 group-hover:translate-y-0.5">
-                  <ChevronDown size={22} />
+              <div className="relative p-1.5 shrink-0 text-slate-400 transition-transform duration-300 group-hover:translate-y-0.5">
+                  <ChevronDown size={18} />
               </div>
           </button>
       );
@@ -124,20 +125,19 @@ const PetDisplay: React.FC<Props> = memo(function PetDisplay({ habit, justStampe
 
   // --- EXPANDED VIEW ---
   return (
-    <div className={`relative w-full ${config.colorBg} rounded-5xl shadow-md flex flex-col items-center justify-center transition-all duration-700 overflow-hidden min-h-[500px] animate-in slide-in-from-top-4 ${className}`}>
+    <div className={`relative w-full gd-card flex flex-col items-center justify-center transition-all duration-500 overflow-hidden min-h-[300px] animate-in slide-in-from-top-4 ${className}`}>
 
-      {/* Decorative background circles */}
-      <div className="absolute top-10 left-10 w-32 h-32 bg-white opacity-25 dark:opacity-[0.07] rounded-full blur-2xl animate-sheen"></div>
-      <div className="absolute bottom-20 right-10 w-48 h-48 bg-white opacity-25 dark:opacity-[0.07] rounded-full blur-3xl"></div>
+      {/* A single soft tint of the pet's colour, low enough to read as paper. */}
+      <div className={`absolute inset-0 opacity-40 dark:opacity-25 ${config.colorBg}`} aria-hidden />
 
       {/* Collapse Button (Top Left - Replaces Info, Info moved next to name) */}
       <button
         onClick={handleCollapse}
-        className="absolute top-6 left-6 p-2 bg-white/60 dark:bg-white/10 hover:bg-white/90 dark:hover:bg-white/20 rounded-full text-slate-600 dark:text-slate-200 transition-colors duration-200 z-20 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        className="absolute top-4 left-4 p-1.5 bg-white/70 dark:bg-white/10 hover:bg-white dark:hover:bg-white/20 rounded-full text-slate-500 dark:text-slate-300 transition-colors duration-200 z-20 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         title="收起"
         aria-label="收起精靈卡片"
       >
-        <ChevronUp size={22} />
+        <ChevronUp size={18} />
       </button>
 
       {/* Generation Badge (if > 1) */}
@@ -148,10 +148,10 @@ const PetDisplay: React.FC<Props> = memo(function PetDisplay({ habit, justStampe
       )}
 
       {/* Level Badge (Top Right) */}
-      <div className="absolute top-6 right-6 bg-white/90 dark:bg-slate-900/70 backdrop-blur-sm px-4 py-2 rounded-full shadow-xs text-sm font-bold text-slate-600 dark:text-slate-200 flex items-center gap-2 z-20">
-        <span className="gd-numeric text-amber-500 dark:text-amber-400 text-base">Lv.{habit.currentLevel}</span>
-        <span className="w-px h-3 bg-slate-300 dark:bg-white/20"></span>
-        <span className="tracking-wide text-xs">{config.label}</span>
+      <div className="absolute top-4 right-4 bg-white/80 dark:bg-slate-900/60 backdrop-blur-sm px-3 py-1.5 rounded-full text-xs font-semibold text-slate-500 dark:text-slate-300 flex items-center gap-1.5 z-20">
+        <span className="gd-numeric text-slate-700 dark:text-slate-100">Lv.{habit.currentLevel}</span>
+        <span className="w-px h-2.5 bg-slate-300 dark:bg-white/20"></span>
+        <span>{config.label}</span>
       </div>
 
       {/* The Pet Character */}
@@ -165,23 +165,23 @@ const PetDisplay: React.FC<Props> = memo(function PetDisplay({ habit, justStampe
             </div>
          )}
          
-        <div className="text-[9rem] md:text-[11rem] xl:text-[12rem] filter drop-shadow-2xl select-none leading-none">
+        <div className="text-[6rem] md:text-[7rem] select-none leading-none">
           {currentEmoji}
         </div>
 
         {/* Shadow under pet */}
-        <div className="w-32 h-6 bg-black opacity-10 dark:opacity-30 rounded-[100%] mx-auto mt-0 blur-md"></div>
+        <div className="w-20 h-4 bg-black opacity-[0.07] dark:opacity-25 rounded-[100%] mx-auto blur-md"></div>
       </div>
 
       {/* Status Text & Info Button */}
-      <div className="mt-8 mb-12 text-center z-10 px-8 max-w-lg">
-        <div className="flex items-center justify-center gap-2 mb-3">
-            <h2 className="font-heading text-3xl font-bold text-slate-700 dark:text-slate-50 tracking-tight">
+      <div className="mt-4 mb-12 text-center z-10 px-6 max-w-md">
+        <div className="flex items-center justify-center gap-1.5 mb-2">
+            <h2 className="text-lg font-bold text-slate-800 dark:text-slate-50 tracking-tight">
                 {habit.name}
             </h2>
             <button
                 onClick={handleShowInfo}
-                className="p-1.5 bg-white/50 dark:bg-white/10 hover:bg-white/80 dark:hover:bg-white/20 rounded-full text-slate-600 dark:text-slate-200 transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="p-1 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 title="成長指南"
                 aria-label="成長指南"
             >
@@ -189,10 +189,10 @@ const PetDisplay: React.FC<Props> = memo(function PetDisplay({ habit, justStampe
             </button>
         </div>
         {habit.petNickname && (
-          <p className="text-slate-600 dark:text-slate-300 text-base font-medium mb-2">「{habit.petNickname}」</p>
+          <p className="text-xs text-slate-400 dark:text-slate-500 mb-2">「{habit.petNickname}」</p>
         )}
-        <p className="text-slate-600/90 dark:text-slate-300 text-lg font-medium leading-relaxed">
-            {shouldBounce ? "太棒了！你的世界正在成長！" : config.description}
+        <p className="inline-block bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-white/5 rounded-2xl px-3.5 py-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed shadow-xs">
+            {shouldBounce ? '太棒了！你的世界正在成長！' : config.description}
         </p>
       </div>
 
@@ -217,15 +217,15 @@ const PetDisplay: React.FC<Props> = memo(function PetDisplay({ habit, justStampe
                         </span>
                     </div>
                 )}
-                <div className="flex items-end justify-between px-6 pb-2 text-xs font-semibold text-slate-600/80 dark:text-slate-300/80">
+                <div className="flex items-end justify-between px-5 pb-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
                     <span>
                         {daysToNextStage > 0 ? <>距離 {nextStageName} 還有 <span className="gd-numeric text-slate-700 dark:text-slate-100">{daysToNextStage}</span> 天</> : '已達最高階段'}
                     </span>
                     <span className="gd-numeric">{Math.round(progressPercent)}%</span>
                 </div>
-                <div className="w-full h-2.5 bg-white/40 dark:bg-black/30">
+                <div className="w-full h-1.5 bg-slate-200/70 dark:bg-white/10">
                     <div
-                        className={`relative h-full overflow-hidden bg-gradient-to-r from-amber-400 to-orange-400 transition-[width] duration-1000 ease-out shadow-[0_0_12px_rgba(251,191,36,0.55)] ${shouldBounce ? 'gd-shine' : ''}`}
+                        className={`relative h-full overflow-hidden bg-primary transition-[width] duration-1000 ease-out ${shouldBounce ? 'gd-shine' : ''}`}
                         style={{ width: `${progressPercent}%` }}
                     />
                 </div>
